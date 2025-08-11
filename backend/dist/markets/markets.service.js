@@ -18,6 +18,9 @@ let MarketsService = MarketsService_1 = class MarketsService {
         this.marketAggregationService = marketAggregationService;
         this.logger = new common_1.Logger(MarketsService_1.name);
     }
+    async handleCron() {
+        await this.updateMarkets();
+    }
     async updateMarkets() {
         this.logger.log('Manual market update triggered');
         await this.marketAggregationService.updateMarkets();

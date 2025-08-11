@@ -7,11 +7,10 @@ export class MarketsService {
 
   constructor(private readonly marketAggregationService: MarketAggregationService) {}
 
-  // Temporarily disabled for testing - uncomment when ready for production
   // @Cron(CronExpression.EVERY_5_MINUTES)
-  // async handleCron() {
-  //   await this.updateMarkets();
-  // }
+  async handleCron() {
+    await this.updateMarkets();
+  }
 
   async updateMarkets(): Promise<void> {
     this.logger.log('Manual market update triggered');
