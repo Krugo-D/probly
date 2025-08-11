@@ -7,8 +7,9 @@ async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
     app.enableCors();
     app.useGlobalPipes(new common_1.ValidationPipe());
-    await app.listen(3001);
-    console.log('PredictionHub Backend running on port 3001');
+    const port = process.env.PORT || 3001;
+    await app.listen(port);
+    console.log(`PredictionHub Backend running on port ${port}`);
 }
 bootstrap();
 //# sourceMappingURL=main.js.map

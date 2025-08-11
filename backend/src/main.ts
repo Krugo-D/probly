@@ -8,7 +8,8 @@ async function bootstrap() {
   app.enableCors();
   app.useGlobalPipes(new ValidationPipe());
   
-  await app.listen(3001);
-  console.log('PredictionHub Backend running on port 3001');
+  const port = process.env.PORT || 3001;
+  await app.listen(port);
+  console.log(`PredictionHub Backend running on port ${port}`);
 }
 bootstrap();
