@@ -1,0 +1,23 @@
+{
+  "name": "predictionhub",
+  "version": "1.0.0",
+  "description": "Prediction Market Odds Comparison Platform",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently \"yarn dev:backend\" \"yarn dev:frontend\"",
+    "dev:backend": "cd backend && yarn start:dev",
+    "dev:frontend": "cd frontend && yarn start",
+    "build": "yarn build:backend && yarn build:frontend",
+    "build:backend": "cd backend && yarn build",
+    "build:frontend": "cd frontend && yarn build",
+    "install:all": "yarn install && cd backend && yarn install && cd ../frontend && yarn install"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

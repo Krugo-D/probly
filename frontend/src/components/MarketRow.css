@@ -1,0 +1,71 @@
+.market-info-cell {
+  padding: 20px;
+  text-align: left;
+  vertical-align: top;
+  background-color: #ffffff;
+  border-right: 1px solid #dee2e6; /* vertical separator */
+}
+
+.market-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.market-info h3 {
+  margin: 0 0 8px 0;
+  color: #212529;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.market-description {
+  margin: 0 0 8px 0;
+  color: #6c757d;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.total-volume {
+  margin: 0;
+  color: #495057;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.outcome-row {
+  border-bottom: 1px solid #e9ecef;
+}
+
+/* Remove hover background on rows */
+/* .outcome-row:hover { background-color: #f8f9fa; } */
+
+.outcome-name {
+  padding: 15px 10px;
+  text-align: center;
+  font-weight: 500;
+  color: #495057;
+  width: 80px;
+}
+
+.yes-row .outcome-name {
+  color: #155724;
+  font-weight: 600;
+}
+
+.no-row .outcome-name {
+  color: #721c24;
+  font-weight: 600;
+}
+
+.odds-cell {
+  padding: 15px 10px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.no-data {
+  color: #6c757d;
+  font-style: italic;
+}

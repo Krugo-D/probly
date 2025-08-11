@@ -1,0 +1,88 @@
+import { HttpService } from '@nestjs/axios';
+import { Injectable, Logger } from '@nestjs/common';
+import { firstValueFrom } from 'rxjs';
+import { PlatformMarket } from './kalshi.service';
+
+interface PolymarketEventResponseItem {
+  id: string;
+  slug: string;
+  title: string;
+  markets: Array<{
+    id: string;
+    slug: string;
+    question: string;
+    outcomes: string; // JSON string: ["Yes","No"]
+    outcomePrices: string; // JSON string: ["0.44","0.56"]
+    volume: string; // numeric string
+    active: boolean;
+    closed: boolean;
+  }>;
+}
+
+@Injectable()
+export class PolymarketService {
+  private readonly logger = new Logger(PolymarketService.name);
+  private readonly baseUrl = 'https://gamma-api.polymarket.com';
+
+  constructor(private readonly httpService: HttpService) {}
+
+  /**
+   * Find a market within an event (by slug) that matches a given price threshold, e.g. $150,000
+   */
+  async findMarketByPriceThreshold(eventSlug: string, targetPriceUsd: number): Promise<PlatformMarket | null> {
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get<PolymarketEventResponseItem[]>(`${this.baseUrl}/events`, {
+          params: { slug: eventSlug },
+        })
+      );
+
+      const events = response.data;
+      if (!events || events.length === 0) {
+        this.logger.warn(`Polymarket event not found for slug ${eventSlug}`);
+        return null;
+      }
+
+      const event = events[0];
+      const formatted = `$${targetPriceUsd.toLocaleString('en-US')}`; // e.g., $150,000
+
+      // Prefer active/open markets; match by question text containing the formatted threshold
+      const candidates = event.markets.filter(m => m.question.includes(formatted));
+      if (candidates.length === 0) {
+        this.logger.warn(`No markets matching threshold ${formatted} under event ${eventSlug}`);
+        return null;
+      }
+
+      // Choose active and not closed if possible, else fallback to first
+      const chosen = candidates.find(m => m.active && !m.closed) ?? candidates[0];
+
+      // outcomePrices comes as a JSON string array of decimal strings in [0,1]
+      let yes = 0;
+      let no = 0;
+      try {
+        const prices = JSON.parse(chosen.outcomePrices) as [string, string];
+        yes = Math.round(parseFloat(prices[0]) * 100);
+        no = Math.round(parseFloat(prices[1]) * 100);
+      } catch (e) {
+        this.logger.error(`Failed to parse Polymarket outcomePrices for ${chosen.slug}: ${chosen.outcomePrices}`);
+        return null;
+      }
+
+      const volume = Number(chosen.volume ?? 0);
+
+      return {
+        id: chosen.slug,
+        title: chosen.question,
+        yesPrice: yes,
+        noPrice: no,
+        volume,
+        platform: 'Polymarket',
+        url: `https://polymarket.com/event/${event.slug}`,
+        lastUpdated: new Date(),
+      };
+    } catch (error) {
+      this.logger.error(`Failed to find Polymarket market for event ${eventSlug}:`, error.message);
+      return null;
+    }
+  }
+}

@@ -1,0 +1,146 @@
+import { HttpService } from '@nestjs/axios';
+import { Injectable, Logger } from '@nestjs/common';
+import { firstValueFrom } from 'rxjs';
+
+export interface PlatformMarket {
+  id: string;
+  title: string;
+  yesPrice: number; // in cents
+  noPrice: number; // in cents
+  volume: number;
+  platform: string;
+  url: string;
+  lastUpdated: Date;
+}
+
+export interface KalshiMarketResponse {
+  market: {
+    ticker: string;
+    title: string;
+    yes_price: number;
+    volume: number;
+    status: string;
+  };
+}
+
+export interface KalshiSeriesResponse {
+  markets: Array<{
+    ticker: string;
+    title: string;
+    subtitle: string;
+    last_price: number;
+    volume: number;
+    status: string;
+    floor_strike: number;
+  }>;
+}
+
+@Injectable()
+export class KalshiService {
+  private readonly logger = new Logger(KalshiService.name);
+  private readonly baseUrl = 'https://api.elections.kalshi.com/trade-api/v2';
+
+  constructor(private readonly httpService: HttpService) {}
+
+  async fetchMarket(marketId: string): Promise<PlatformMarket | null> {
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get<KalshiMarketResponse>(`${this.baseUrl}/markets/${marketId}`)
+      );
+
+      const market = response.data.market;
+
+      // Kalshi provides yes_price, no_price is 100 - yes_price
+      const yesPrice = market.yes_price;
+      const noPrice = 100 - yesPrice;
+
+      return {
+        id: market.ticker,
+        title: market.title,
+        yesPrice,
+        noPrice,
+        volume: market.volume,
+        platform: 'Kalshi',
+        url: `https://kalshi.com/markets/${market.ticker}`,
+        lastUpdated: new Date(),
+      };
+    } catch (error) {
+      this.logger.error(`Failed to fetch Kalshi market ${marketId}:`, error.message);
+      return null;
+    }
+  }
+
+  async fetchMarkets(marketIds: string[]): Promise<PlatformMarket[]> {
+    const markets: PlatformMarket[] = [];
+
+    for (const marketId of marketIds) {
+      const market = await this.fetchMarket(marketId);
+      if (market) {
+        markets.push(market);
+      }
+    }
+
+    return markets;
+  }
+
+  private slugify(input: string): string {
+    return input
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+  }
+
+  async findMarketByPriceThreshold(seriesTicker: string, targetPrice: number): Promise<PlatformMarket | null> {
+    try {
+      this.logger.log(`Searching for ${seriesTicker} market with price threshold $${targetPrice}`);
+      
+      const response = await firstValueFrom(
+        this.httpService.get<KalshiSeriesResponse>(`${this.baseUrl}/markets?series_ticker=${seriesTicker}&status=open`)
+      );
+
+      // Find the market closest to our target price
+      let bestMatch: any = null;
+      let bestDifference = Infinity;
+
+      for (const market of response.data.markets) {
+        const marketPrice = market.floor_strike;
+        const difference = Math.abs(marketPrice - targetPrice);
+        
+        if (difference < bestDifference) {
+          bestDifference = difference;
+          bestMatch = market;
+        }
+      }
+
+      if (!bestMatch) {
+        this.logger.warn(`No markets found in series ${seriesTicker}`);
+        return null;
+      }
+
+      this.logger.log(`Found best match: ${bestMatch.subtitle} (${bestMatch.ticker}) - Price: $${bestMatch.floor_strike}, Yes: ${bestMatch.last_price}¢`);
+
+      // Kalshi provides yes_price, no_price is 100 - yes_price
+      const yesPrice = bestMatch.last_price;
+      const noPrice = 100 - yesPrice;
+
+      const seriesSlug = this.slugify(bestMatch.title);
+      const seriesPath = `${seriesTicker.toLowerCase()}/${seriesSlug}`;
+
+      return {
+        id: bestMatch.ticker,
+        title: bestMatch.title,
+        yesPrice,
+        noPrice,
+        volume: bestMatch.volume,
+        platform: 'Kalshi',
+        url: `https://kalshi.com/markets/${seriesPath}`,
+        lastUpdated: new Date(),
+      };
+    } catch (error) {
+      this.logger.error(`Failed to find market by price threshold in series ${seriesTicker}:`, error.message);
+      return null;
+    }
+  }
+}
