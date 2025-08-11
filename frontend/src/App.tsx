@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
+import Header from './components/Header';
+import Footer from './components/Footer';
 import MarketComparisonTable from './components/MarketComparisonTable';
 import { fetchMarkets } from './services/api';
 
@@ -57,10 +59,14 @@ function App() {
   if (loading && markets.length === 0) {
     return (
       <div className="App">
-        <header className="App-header">
-          <h1>PredictionHub</h1>
-          <p>Loading markets...</p>
-        </header>
+        <Header />
+        <main className="App-main">
+          <div className="loading-container">
+            <h2>Loading markets...</h2>
+            <div className="loading-spinner"></div>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -68,32 +74,39 @@ function App() {
   if (error) {
     return (
       <div className="App">
-        <header className="App-header">
-          <h1>PredictionHub</h1>
-          <p className="error">{error}</p>
-          <button onClick={loadMarkets} className="retry-button">
-            Retry
-          </button>
-        </header>
+        <Header />
+        <main className="App-main">
+          <div className="error-container">
+            <h2>Error</h2>
+            <p className="error">{error}</p>
+            <button onClick={loadMarkets} className="retry-button">
+              Retry
+            </button>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
 
   return (
     <div className="App">
-      <header className="App-header">
-        <h1>PredictionHub</h1>
-        <p>Compare Prediction Market Odds</p>
-        {lastUpdate && (
-          <p className="last-update">
-            Last updated: {lastUpdate.toLocaleTimeString()}
-          </p>
-        )}
-      </header>
+      <Header />
       
       <main className="App-main">
+        <div className="page-header">
+          <h2>Compare Prediction Market Odds</h2>
+          {lastUpdate && (
+            <p className="last-update">
+              Last updated: {lastUpdate.toLocaleTimeString()}
+            </p>
+          )}
+        </div>
+        
         <MarketComparisonTable markets={markets} />
       </main>
+      
+      <Footer />
     </div>
   );
 }
