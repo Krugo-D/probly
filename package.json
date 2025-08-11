@@ -15,6 +15,7 @@
     "build": "yarn build:backend && yarn build:frontend",
     "build:backend": "cd backend && yarn build",
     "build:frontend": "cd frontend && yarn build",
+    "start": "cd backend && npm run start:prod",
     "install:all": "yarn install && cd backend && yarn install && cd ../frontend && yarn install"
   },
   "devDependencies": {
