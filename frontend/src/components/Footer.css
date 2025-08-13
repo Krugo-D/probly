@@ -1,8 +1,9 @@
 .footer {
-  background: linear-gradient(135deg, #2d3748 0%, #1a365d 100%);
-  color: #e2e8f0;
+  background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+  color: #e5e5e5;
   margin-top: 60px;
   padding: 40px 0 20px;
+  border-top: 1px solid #333333;
 }
 
 .footer-container {
@@ -27,7 +28,7 @@
 .footer-title {
   font-size: 24px;
   font-weight: 600;
-  background: linear-gradient(135deg, #38b2ac 0%, #ed8936 100%);
+  background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -36,7 +37,7 @@
 .footer-subtitle {
   font-size: 18px;
   font-weight: 500;
-  color: #38b2ac;
+  color: #06b6d4;
 }
 
 .footer-description {
@@ -64,7 +65,7 @@
 }
 
 .footer-links a:hover:not(.coming-soon-link) {
-  color: #38b2ac;
+  color: #3b82f6;
 }
 
 .coming-soon-link {
@@ -74,7 +75,7 @@
 }
 
 .footer-bottom {
-  border-top: 1px solid #4a5568;
+  border-top: 1px solid #333333;
   padding-top: 20px;
   text-align: center;
 }

@@ -1,9 +1,10 @@
 .header {
-  background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
-  box-shadow: 0 4px 20px rgba(26, 54, 93, 0.15);
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   position: sticky;
   top: 0;
   z-index: 1000;
+  border-bottom: 1px solid #333333;
 }
 
 .header-container {
@@ -25,12 +26,12 @@
 .logo-placeholder {
   width: 48px;
   height: 32px;
-  background: linear-gradient(135deg, #38b2ac 0%, #ed8936 100%);
+  background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 12px rgba(56, 178, 172, 0.3);
+  box-shadow: 0 2px 12px rgba(59, 130, 246, 0.3);
 }
 
 .logo-text {
@@ -79,14 +80,14 @@
 
 .nav-link:hover:not(.disabled) {
   color: white;
-  background-color: rgba(56, 178, 172, 0.2);
+  background-color: rgba(59, 130, 246, 0.2);
   transform: translateY(-1px);
 }
 
 .nav-link.active {
   color: white;
-  background-color: rgba(56, 178, 172, 0.3);
-  box-shadow: 0 2px 8px rgba(56, 178, 172, 0.2);
+  background-color: rgba(59, 130, 246, 0.3);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
 }
 
 .nav-link.disabled {
@@ -97,7 +98,7 @@
 
 .coming-soon {
   font-size: 12px;
-  color: #ed8936;
+  color: #06b6d4;
   margin-left: 4px;
   font-weight: 600;
 }
