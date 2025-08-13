@@ -24,8 +24,8 @@ const Footer: React.FC = () => {
           <div className="footer-section">
             <h4 className="footer-subtitle">Resources</h4>
             <ul className="footer-links">
-              <li><a href="#" className="coming-soon-link">API Docs ™</a></li>
-              <li><a href="#" className="coming-soon-link">Help Center ™</a></li>
+              <li><span className="coming-soon-link">API Docs ™</span></li>
+              <li><span className="coming-soon-link">Help Center ™</span></li>
             </ul>
           </div>
         </div>
