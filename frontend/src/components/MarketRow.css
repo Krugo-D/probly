@@ -2,8 +2,8 @@
   padding: 20px;
   text-align: left;
   vertical-align: top;
-  background-color: #ffffff;
-  border-right: 1px solid #dee2e6; /* vertical separator */
+  background-color: #1e1e1e; /* Dark surface background */
+  border-right: 1px solid #333333; /* Dark border for dark theme */
 }
 
 .market-info {
@@ -15,27 +15,27 @@
 
 .market-info h3 {
   margin: 0 0 8px 0;
-  color: #212529;
+  color: #e5e5e5; /* Light text for dark mode */
   font-size: 18px;
   font-weight: 600;
 }
 
 .market-description {
   margin: 0 0 8px 0;
-  color: #6c757d;
+  color: #a0a0a0; /* Lighter gray for dark mode */
   font-size: 14px;
   line-height: 1.4;
 }
 
 .total-volume {
   margin: 0;
-  color: #495057;
+  color: #06b6d4; /* Teal for volume in dark mode */
   font-size: 13px;
   font-weight: 500;
 }
 
 .outcome-row {
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid #333333; /* Dark border for dark theme */
 }
 
 /* Remove hover background on rows */
@@ -45,17 +45,17 @@
   padding: 15px 10px;
   text-align: center;
   font-weight: 500;
-  color: #495057;
+  color: #e5e5e5; /* Light text for dark mode */
   width: 80px;
 }
 
 .yes-row .outcome-name {
-  color: #155724;
+  color: #4ade80; /* Green for Yes in dark mode */
   font-weight: 600;
 }
 
 .no-row .outcome-name {
-  color: #721c24;
+  color: #f87171; /* Red for No in dark mode */
   font-weight: 600;
 }
 
@@ -66,6 +66,6 @@
 }
 
 .no-data {
-  color: #6c757d;
+  color: #a0a0a0; /* Lighter gray for dark mode */
   font-style: italic;
 }

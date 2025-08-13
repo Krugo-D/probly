@@ -5,12 +5,14 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f5f5f5;
+  background-color: #0a0a0a; /* Dark mode background */
+  color: #e5e5e5; /* Light text for dark mode */
 }
 
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+  color: #06b6d4; /* Teal for code in dark mode */
 }
 
 * {
