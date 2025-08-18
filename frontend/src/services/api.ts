@@ -15,7 +15,11 @@ export interface MarketsResponse {
 
 export const fetchMarkets = async (): Promise<MarketsResponse> => {
   try {
+    console.log('Fetching markets from API...');
     const response = await api.get<MarketsResponse>('/markets');
+    
+    console.log('API Response received:', response.data);
+    console.log('Number of markets:', response.data.markets?.length || 0);
     
     // Convert lastUpdate string back to Date object
     if (response.data.lastUpdate) {
