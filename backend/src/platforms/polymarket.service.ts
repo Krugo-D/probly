@@ -23,12 +23,19 @@ interface PolymarketMarketResponse {
   id: string;
   slug: string;
   question: string;
-  outcomes: string; // JSON string: ["Yes","No"]
-  outcomePrices: string; // JSON string: ["0.44","0.56"]
+  outcomes: string; // JSON string: ["Yes","No"] or ["Player1","Player2","Player3",...]
+  outcomePrices: string; // JSON string: ["0.44","0.56"] or multi-outcome prices
   volume: string; // numeric string
   active: boolean;
   closed: boolean;
   groupItemTitle?: string; // For markets within a group
+}
+
+interface PolymarketEventResponse {
+  id: string;
+  slug: string;
+  title: string;
+  markets: PolymarketMarketResponse[];
 }
 
 @Injectable()
@@ -90,6 +97,85 @@ export class PolymarketService {
       };
     } catch (error) {
       this.logger.error(`Failed to fetch Polymarket market ${marketId}:`, error.message);
+      return null;
+    }
+  }
+
+  /**
+   * Extract a specific player's odds from a multi-outcome market
+   */
+  async findPlayerInMultiOutcomeMarket(eventSlug: string, playerName: string): Promise<PlatformMarket | null> {
+    try {
+      this.logger.log(`Searching for ${playerName} in multi-outcome event: ${eventSlug}`);
+      
+      // Fetch the event data
+      const response = await firstValueFrom(
+        this.httpService.get<PolymarketEventResponse>(`${this.baseUrl}/events/${eventSlug}`)
+      );
+
+      const event = response.data;
+      if (!event || !event.markets || event.markets.length === 0) {
+        this.logger.warn(`No markets found in event ${eventSlug}`);
+        return null;
+      }
+
+      // Look for the main multi-outcome market (usually the first one)
+      const market = event.markets[0];
+      
+      if (!market.active || market.closed) {
+        this.logger.warn(`Market is not active in event ${eventSlug}`);
+      }
+
+      let outcomes: string[] = [];
+      let prices: string[] = [];
+      
+      try {
+        outcomes = JSON.parse(market.outcomes);
+        prices = JSON.parse(market.outcomePrices);
+      } catch (e) {
+        this.logger.error(`Failed to parse market data for ${eventSlug}:`, e.message);
+        return null;
+      }
+
+      // Find the player in the outcomes
+      const playerIndex = outcomes.findIndex(outcome => 
+        outcome.toLowerCase().includes(playerName.toLowerCase())
+      );
+
+      if (playerIndex === -1) {
+        this.logger.warn(`Player ${playerName} not found in outcomes: ${outcomes.join(', ')}`);
+        return null;
+      }
+
+      const playerOutcome = outcomes[playerIndex];
+      const playerPrice = parseFloat(prices[playerIndex]);
+      
+      // Convert to percentage (multiply by 100 and round)
+      const yesPrice = Math.round(playerPrice * 100);
+      const noPrice = 100 - yesPrice;
+
+      this.logger.log(`Found ${playerName} in ${eventSlug}: ${playerOutcome} at ${yesPrice}%`);
+
+      const volume = Number(market.volume ?? 0);
+
+      // Detect if market is resolved
+      const isResolved = market.closed || yesPrice === 100 || yesPrice === 0;
+      const resolvedOutcome = isResolved ? (yesPrice === 100 ? 'yes' : yesPrice === 0 ? 'no' : undefined) : undefined;
+
+      return {
+        id: `${market.slug}-${playerName.toLowerCase().replace(/\s+/g, '-')}`,
+        title: `${playerName} - ${event.title}`,
+        yesPrice,
+        noPrice,
+        volume,
+        platform: 'Polymarket',
+        url: `https://polymarket.com/event/${eventSlug}`,
+        lastUpdated: new Date(),
+        isResolved,
+        resolvedOutcome,
+      };
+    } catch (error) {
+      this.logger.error(`Failed to find ${playerName} in multi-outcome event ${eventSlug}:`, error.message);
       return null;
     }
   }

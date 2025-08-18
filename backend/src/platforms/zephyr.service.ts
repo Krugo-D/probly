@@ -22,23 +22,8 @@ export class ZephyrService {
   private readonly baseUrl = 'https://zephyr.digital';
   private browser: puppeteer.Browser | null = null;
 
-  // Hardcoded market data as fallback for known markets
-  private readonly knownMarkets: Map<string, ZephyrMarketData> = new Map([
-    [
-      'ukraine-russia-ceasefire-2025',
-      {
-        id: '172',
-        question: 'Ukraine and Russia ceasefire in 2025?',
-        yesPrice: 22,
-        noPrice: 78,
-        volume: 0, // Unknown volume
-        status: 'live',
-        endDate: '2025-12-31',
-        url: 'https://zephyr.digital/markets/view/172-ukraine-and-russia-ceasefire-in-2025/',
-      },
-    ],
-
-  ]);
+  // No hardcoded market data - all data must come from real API/scraping
+  private readonly knownMarkets: Map<string, ZephyrMarketData> = new Map();
 
   constructor(private readonly httpService: HttpService) {}
 

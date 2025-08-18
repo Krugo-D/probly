@@ -14,15 +14,22 @@ export interface Market {
   totalVolume: number;
 }
 
+interface PlatformMapping {
+  marketId: string;
+  type?: 'standard' | 'series' | 'multi-outcome'; // Type of market handling needed
+  playerName?: string; // For series/multi-outcome markets, the specific player to extract
+  priceThreshold?: number; // For price-based markets like Bitcoin thresholds
+}
+
 export interface ManualMarketMapping {
   id: string;
   title: string;
   description: string;
   platforms: {
-    kalshi?: { marketId: string }; // Direct market ID
-    polymarket?: { marketId: string }; // Direct market slug
-    manifold?: { marketId: string }; // Direct market ID
-    zephyr?: { marketId: string }; // Direct market ID
+    kalshi?: PlatformMapping;
+    polymarket?: PlatformMapping;
+    manifold?: PlatformMapping;
+    zephyr?: PlatformMapping;
   };
 }
 
@@ -60,8 +67,18 @@ export class MarketAggregationService {
       description: 'Will there be a ceasefire between Ukraine and Russia in 2025?',
       platforms: {
         polymarket: { marketId: 'russia-x-ukraine-ceasefire-in-2025' },
-        zephyr: { marketId: 'ukraine-russia-ceasefire-2025' },
+        zephyr: { marketId: '172-ukraine-and-russia-ceasefire-in-2025' }, // Real market: https://zephyr.digital/markets/view/172-ukraine-and-russia-ceasefire-in-2025/
         // manifold: { marketId: 'hcSQssEN0S' }, // Too specific - October 15 deadline
+      },
+    },
+    {
+      id: 'sinner-us-open-2025',
+      title: 'Jannik Sinner Wins 2025 US Open',
+      description: 'Will Jannik Sinner win the 2025 US Open Men\'s Singles tournament?',
+      platforms: {
+        // kalshi: { marketId: 'kxusomensingles', type: 'series', playerName: 'Jannik Sinner' }, // TODO: Find correct series ticker - current one returns empty markets
+        zephyr: { marketId: '428-will-jannik-sinner-win-the-2025-us-open' }, // Real market: https://zephyr.digital/markets/view/428-will-jannik-sinner-win-the-2025-us-open/
+        // polymarket: { marketId: '2025-us-open-winner-m', type: 'multi-outcome', playerName: 'Jannik Sinner' }, // TODO: Find correct event ID - current one returns validation error
       },
     },
     // To add more markets:
@@ -116,8 +133,22 @@ export class MarketAggregationService {
 
       // Fetch from each configured platform using direct market IDs
       if (mapping.platforms.kalshi) {
-        this.logger.log(`Fetching Kalshi market: ${mapping.platforms.kalshi.marketId}`);
-        const kalshiMarket = await this.kalshiService.fetchMarket(mapping.platforms.kalshi.marketId);
+        const kalshiConfig = mapping.platforms.kalshi;
+        this.logger.log(`Fetching Kalshi market: ${kalshiConfig.marketId} (type: ${kalshiConfig.type || 'standard'})`);
+        
+        let kalshiMarket: PlatformMarket | null = null;
+        
+        if (kalshiConfig.type === 'series' && kalshiConfig.playerName) {
+          // Handle series market - find specific player
+          kalshiMarket = await this.kalshiService.findMarketByPlayer(kalshiConfig.marketId, kalshiConfig.playerName);
+        } else if (kalshiConfig.priceThreshold) {
+          // Handle price threshold markets
+          kalshiMarket = await this.kalshiService.findMarketByPriceThreshold(kalshiConfig.marketId, kalshiConfig.priceThreshold);
+        } else {
+          // Handle standard direct market
+          kalshiMarket = await this.kalshiService.fetchMarket(kalshiConfig.marketId);
+        }
+        
         if (kalshiMarket) {
           platforms.push(kalshiMarket);
           this.logger.log(`Kalshi market loaded: ${kalshiMarket.title} - Yes: ${kalshiMarket.yesPrice}¢, No: ${kalshiMarket.noPrice}¢`);
@@ -125,8 +156,22 @@ export class MarketAggregationService {
       }
 
       if (mapping.platforms.polymarket) {
-        this.logger.log(`Fetching Polymarket market: ${mapping.platforms.polymarket.marketId}`);
-        const polymarketMarket = await this.polymarketService.fetchMarket(mapping.platforms.polymarket.marketId);
+        const polymarketConfig = mapping.platforms.polymarket;
+        this.logger.log(`Fetching Polymarket market: ${polymarketConfig.marketId} (type: ${polymarketConfig.type || 'standard'})`);
+        
+        let polymarketMarket: PlatformMarket | null = null;
+        
+        if (polymarketConfig.type === 'multi-outcome' && polymarketConfig.playerName) {
+          // Handle multi-outcome market - find specific player
+          polymarketMarket = await this.polymarketService.findPlayerInMultiOutcomeMarket(polymarketConfig.marketId, polymarketConfig.playerName);
+        } else if (polymarketConfig.priceThreshold) {
+          // Handle price threshold markets
+          polymarketMarket = await this.polymarketService.findMarketByPriceThreshold(polymarketConfig.marketId, polymarketConfig.priceThreshold);
+        } else {
+          // Handle standard direct market
+          polymarketMarket = await this.polymarketService.fetchMarket(polymarketConfig.marketId);
+        }
+        
         if (polymarketMarket) {
           platforms.push(polymarketMarket);
           this.logger.log(`Polymarket market loaded: ${polymarketMarket.title} - Yes: ${polymarketMarket.yesPrice}¢, No: ${polymarketMarket.noPrice}¢`);

@@ -94,6 +94,55 @@ export class KalshiService {
       .replace(/-+/g, '-');
   }
 
+  async findMarketByPlayer(seriesTicker: string, playerName: string): Promise<PlatformMarket | null> {
+    try {
+      this.logger.log(`Searching for ${playerName} in series ${seriesTicker}`);
+      
+      const response = await firstValueFrom(
+        this.httpService.get<KalshiSeriesResponse>(`${this.baseUrl}/markets?series_ticker=${seriesTicker}&status=open`)
+      );
+
+      // Find the market that mentions the specific player
+      const targetMarket = response.data.markets.find(market => 
+        market.title.toLowerCase().includes(playerName.toLowerCase()) ||
+        market.subtitle.toLowerCase().includes(playerName.toLowerCase())
+      );
+
+      if (!targetMarket) {
+        this.logger.warn(`No market found for ${playerName} in series ${seriesTicker}`);
+        return null;
+      }
+
+      this.logger.log(`Found ${playerName} market: ${targetMarket.title} (${targetMarket.ticker}) - Yes: ${targetMarket.last_price}¢`);
+
+      const yesPrice = targetMarket.last_price;
+      const noPrice = 100 - yesPrice;
+
+      // Detect if market is resolved
+      const isResolved = targetMarket.status === 'closed' || yesPrice === 100 || yesPrice === 0;
+      const resolvedOutcome = isResolved ? (yesPrice === 100 ? 'yes' : yesPrice === 0 ? 'no' : undefined) : undefined;
+
+      const seriesSlug = this.slugify(targetMarket.title);
+      const seriesPath = `${seriesTicker.toLowerCase()}/${seriesSlug}`;
+
+      return {
+        id: targetMarket.ticker,
+        title: targetMarket.title,
+        yesPrice,
+        noPrice,
+        volume: targetMarket.volume,
+        platform: 'Kalshi',
+        url: `https://kalshi.com/markets/${seriesPath}`,
+        lastUpdated: new Date(),
+        isResolved,
+        resolvedOutcome,
+      };
+    } catch (error) {
+      this.logger.error(`Failed to find ${playerName} market in series ${seriesTicker}:`, error.message);
+      return null;
+    }
+  }
+
   async findMarketByPriceThreshold(seriesTicker: string, targetPrice: number): Promise<PlatformMarket | null> {
     try {
       this.logger.log(`Searching for ${seriesTicker} market with price threshold $${targetPrice}`);
