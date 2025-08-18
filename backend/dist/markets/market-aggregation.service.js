@@ -69,6 +69,16 @@ let MarketAggregationService = MarketAggregationService_1 = class MarketAggregat
                     polymarket: { eventSlug: 'what-price-will-bitcoin-hit-in-2025', targetPrice: 200000 },
                 },
             },
+            {
+                id: 'bitcoin-130k-2025',
+                title: 'Bitcoin >$130k in 2025',
+                description: 'Will Bitcoin reach $130,000 in 2025?',
+                platforms: {
+                    kalshi: { seriesTicker: 'KXBTCMAXY', targetPrice: 130000 },
+                    polymarket: { eventSlug: 'what-price-will-bitcoin-hit-in-2025', targetPrice: 130000 },
+                    manifold: { marketId: 'ONAgpzSqqz', targetPrice: 130000 },
+                },
+            },
         ];
     }
     async updateMarkets() {
@@ -125,6 +135,31 @@ let MarketAggregationService = MarketAggregationService_1 = class MarketAggregat
                     q.includes(`${numericStr}`) ||
                     q.includes(`$${Math.round(priceUsd / 1000)}000`));
             };
+            for (const mapping of this.marketMappings) {
+                if (!mapping.platforms.manifold)
+                    continue;
+                const existingMarket = existingMarkets.find(m => m.id === mapping.id);
+                if (!existingMarket)
+                    continue;
+                this.logger.log(`Processing specific Manifold market for ${mapping.title}: ${mapping.platforms.manifold.marketId}`);
+                const alreadyExists = existingMarket.platforms.some(p => p.id === mapping.platforms.manifold.marketId && p.platform === 'Manifold');
+                if (!alreadyExists) {
+                    const manifoldMarket = await this.manifoldService.fetchMarket(mapping.platforms.manifold.marketId);
+                    if (manifoldMarket) {
+                        existingMarket.platforms.push(manifoldMarket);
+                        existingMarket.totalVolume += manifoldMarket.volume;
+                        existingMarket.bestYesOdds = existingMarket.platforms.reduce((best, current) => current.yesPrice > best.yesPrice ? current : best);
+                        existingMarket.bestNoOdds = existingMarket.platforms.reduce((best, current) => current.noPrice > best.noPrice ? current : best);
+                        this.logger.log(`Added specific Manifold market to ${mapping.title}: ${manifoldMarket.title} (${manifoldMarket.yesPrice}¢)`);
+                    }
+                    else {
+                        this.logger.warn(`Failed to fetch specific Manifold market ${mapping.platforms.manifold.marketId} for ${mapping.title}`);
+                    }
+                }
+                else {
+                    this.logger.log(`Specific Manifold market already exists for ${mapping.title}`);
+                }
+            }
             const bitcoinCutoffs = [
                 { id: 'bitcoin-100k-2025', targetPrice: 100000 },
                 { id: 'bitcoin-125k-2025', targetPrice: 125000 },
@@ -134,34 +169,33 @@ let MarketAggregationService = MarketAggregationService_1 = class MarketAggregat
             ];
             for (const cutoff of bitcoinCutoffs) {
                 const bitcoinMarket = existingMarkets.find(m => m.id === cutoff.id);
-                if (bitcoinMarket) {
-                    this.logger.log(`Processing Bitcoin market: ${bitcoinMarket.title} (target: $${cutoff.targetPrice.toLocaleString()})`);
-                    const suitableManifoldMarket = bitcoinMarkets.find(m => {
-                        const q = m.question;
-                        return isYearEnd2025(q) && (matchesTargetPrice(q, cutoff.targetPrice) ||
-                            /above|over|higher/.test(q.toLowerCase()));
-                    });
-                    if (suitableManifoldMarket) {
-                        this.logger.log(`Found suitable Manifold market: ${suitableManifoldMarket.question}`);
-                        const manifoldPlatform = await this.manifoldService.fetchMarket(suitableManifoldMarket.id);
-                        if (manifoldPlatform) {
-                            this.logger.log(`Successfully fetched Manifold market: ${manifoldPlatform.title}`);
-                            bitcoinMarket.platforms.push(manifoldPlatform);
-                            bitcoinMarket.bestYesOdds = bitcoinMarket.platforms.reduce((best, current) => current.yesPrice > best.yesPrice ? current : best);
-                            bitcoinMarket.bestNoOdds = bitcoinMarket.platforms.reduce((best, current) => current.noPrice > best.noPrice ? current : best);
-                            bitcoinMarket.totalVolume = bitcoinMarket.platforms.reduce((sum, platform) => sum + platform.volume, 0);
-                            this.logger.log(`Added Manifold market to Bitcoin comparison: ${manifoldPlatform.id}`);
-                        }
-                        else {
-                            this.logger.warn(`Failed to fetch Manifold market: ${suitableManifoldMarket.id}`);
-                        }
+                if (!bitcoinMarket)
+                    continue;
+                if (bitcoinMarket.platforms.some(p => p.platform === 'Manifold'))
+                    continue;
+                this.logger.log(`Processing Bitcoin market for dynamic matching: ${bitcoinMarket.title} (target: $${cutoff.targetPrice.toLocaleString()})`);
+                const suitableManifoldMarket = bitcoinMarkets.find(m => {
+                    const q = m.question;
+                    return isYearEnd2025(q) && (matchesTargetPrice(q, cutoff.targetPrice) ||
+                        /above|over|higher/.test(q.toLowerCase()));
+                });
+                if (suitableManifoldMarket) {
+                    this.logger.log(`Found suitable Manifold market: ${suitableManifoldMarket.question}`);
+                    const manifoldPlatform = await this.manifoldService.fetchMarket(suitableManifoldMarket.id);
+                    if (manifoldPlatform) {
+                        this.logger.log(`Successfully fetched Manifold market: ${manifoldPlatform.title}`);
+                        bitcoinMarket.platforms.push(manifoldPlatform);
+                        bitcoinMarket.bestYesOdds = bitcoinMarket.platforms.reduce((best, current) => current.yesPrice > best.yesPrice ? current : best);
+                        bitcoinMarket.bestNoOdds = bitcoinMarket.platforms.reduce((best, current) => current.noPrice > best.noPrice ? current : best);
+                        bitcoinMarket.totalVolume = bitcoinMarket.platforms.reduce((sum, platform) => sum + platform.volume, 0);
+                        this.logger.log(`Added Manifold market to Bitcoin comparison: ${manifoldPlatform.id}`);
                     }
                     else {
-                        this.logger.log(`No suitable Manifold market found for ${cutoff.id} ($${cutoff.targetPrice.toLocaleString()})`);
+                        this.logger.warn(`Failed to fetch Manifold market: ${suitableManifoldMarket.id}`);
                     }
                 }
                 else {
-                    this.logger.log(`No existing Bitcoin market found for ${cutoff.id}`);
+                    this.logger.log(`No suitable Manifold market found for ${cutoff.id} ($${cutoff.targetPrice.toLocaleString()})`);
                 }
             }
         }
