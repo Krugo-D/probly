@@ -76,9 +76,9 @@ export class MarketAggregationService {
       title: 'Jannik Sinner Wins 2025 US Open',
       description: 'Will Jannik Sinner win the 2025 US Open Men\'s Singles tournament?',
       platforms: {
-        // kalshi: { marketId: 'kxusomensingles', type: 'series', playerName: 'Jannik Sinner' }, // TODO: Find correct series ticker - current one returns empty markets
+        kalshi: { marketId: 'KXUSOMENSINGLES', type: 'series', playerName: 'Jannik Sinner' }, // Real series: https://kalshi.com/markets/kxusomensingles/us-open-mens-singles
         zephyr: { marketId: '428-will-jannik-sinner-win-the-2025-us-open' }, // Real market: https://zephyr.digital/markets/view/428-will-jannik-sinner-win-the-2025-us-open/
-        // polymarket: { marketId: '2025-us-open-winner-m', type: 'multi-outcome', playerName: 'Jannik Sinner' }, // TODO: Find correct event ID - current one returns validation error
+        polymarket: { marketId: 'will-jannik-sinner-win-the-2025-us-open' }, // Jannik Sinner individual market: https://polymarket.com/event/2025-us-open-winner-m
       },
     },
     // To add more markets:
