@@ -63,6 +63,8 @@
   padding: 15px 10px;
   text-align: center;
   vertical-align: middle;
+  width: 160px; /* Fixed width for consistency */
+  min-width: 160px; /* Ensure minimum width */
 }
 
 .no-data {

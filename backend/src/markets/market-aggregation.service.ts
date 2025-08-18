@@ -235,10 +235,9 @@ export class MarketAggregationService {
         // Look for a Manifold market that could be about Bitcoin reaching this cutoff
         const suitableManifoldMarket = bitcoinMarkets.find(m => {
           const q = m.question;
-          return isYearEnd2025(q) && (
-            matchesTargetPrice(q, cutoff.targetPrice) || 
-            /above|over|higher/.test(q.toLowerCase())
-          );
+          return isYearEnd2025(q) && 
+                 matchesTargetPrice(q, cutoff.targetPrice) && 
+                 /above|over|higher|reach/.test(q.toLowerCase());
         });
 
         if (suitableManifoldMarket) {

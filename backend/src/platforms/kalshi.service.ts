@@ -11,6 +11,8 @@ export interface PlatformMarket {
   platform: string;
   url: string;
   lastUpdated: Date;
+  isResolved?: boolean; // true if market is resolved
+  resolvedOutcome?: 'yes' | 'no'; // which outcome won
 }
 
 export interface KalshiMarketResponse {
@@ -125,6 +127,10 @@ export class KalshiService {
       const yesPrice = bestMatch.last_price;
       const noPrice = 100 - yesPrice;
 
+      // Detect if market is resolved (status closed or extreme prices)
+      const isResolved = bestMatch.status === 'closed' || yesPrice === 100 || yesPrice === 0;
+      const resolvedOutcome = isResolved ? (yesPrice === 100 ? 'yes' : yesPrice === 0 ? 'no' : undefined) : undefined;
+
       const seriesSlug = this.slugify(bestMatch.title);
       const seriesPath = `${seriesTicker.toLowerCase()}/${seriesSlug}`;
 
@@ -137,6 +143,8 @@ export class KalshiService {
         platform: 'Kalshi',
         url: `https://kalshi.com/markets/${seriesPath}`,
         lastUpdated: new Date(),
+        isResolved,
+        resolvedOutcome,
       };
     } catch (error) {
       this.logger.error(`Failed to find market by price threshold in series ${seriesTicker}:`, error.message);

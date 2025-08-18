@@ -81,6 +81,8 @@ let KalshiService = KalshiService_1 = class KalshiService {
             this.logger.log(`Found best match: ${bestMatch.subtitle} (${bestMatch.ticker}) - Price: $${bestMatch.floor_strike}, Yes: ${bestMatch.last_price}¢`);
             const yesPrice = bestMatch.last_price;
             const noPrice = 100 - yesPrice;
+            const isResolved = bestMatch.status === 'closed' || yesPrice === 100 || yesPrice === 0;
+            const resolvedOutcome = isResolved ? (yesPrice === 100 ? 'yes' : yesPrice === 0 ? 'no' : undefined) : undefined;
             const seriesSlug = this.slugify(bestMatch.title);
             const seriesPath = `${seriesTicker.toLowerCase()}/${seriesSlug}`;
             return {
@@ -92,6 +94,8 @@ let KalshiService = KalshiService_1 = class KalshiService {
                 platform: 'Kalshi',
                 url: `https://kalshi.com/markets/${seriesPath}`,
                 lastUpdated: new Date(),
+                isResolved,
+                resolvedOutcome,
             };
         }
         catch (error) {

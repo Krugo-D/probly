@@ -50,6 +50,8 @@ let PolymarketService = PolymarketService_1 = class PolymarketService {
                 return null;
             }
             const volume = Number(chosen.volume ?? 0);
+            const isResolved = chosen.closed || yes === 100 || yes === 0;
+            const resolvedOutcome = isResolved ? (yes === 100 ? 'yes' : yes === 0 ? 'no' : undefined) : undefined;
             return {
                 id: chosen.slug,
                 title: chosen.question,
@@ -59,6 +61,8 @@ let PolymarketService = PolymarketService_1 = class PolymarketService {
                 platform: 'Polymarket',
                 url: `https://polymarket.com/event/${event.slug}`,
                 lastUpdated: new Date(),
+                isResolved,
+                resolvedOutcome,
             };
         }
         catch (error) {

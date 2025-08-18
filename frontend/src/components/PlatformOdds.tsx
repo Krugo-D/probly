@@ -20,15 +20,22 @@ const PlatformOdds: React.FC<PlatformOddsProps> = ({ platformMarket, outcome, is
     return volume.toString();
   };
 
-  const bestLabel = '🏆 Best';
+  const isResolved = platformMarket.isResolved;
+  const isWinningOutcome = isResolved && platformMarket.resolvedOutcome === outcome;
 
   return (
-    <div className={`platform-odds ${outcome} ${isBest ? 'best-odds' : ''}`}>
-      {isBest && (
-        <span className="best-badge">{bestLabel}</span>
+    <div className={`platform-odds ${outcome} ${isBest ? 'best-odds' : ''} ${isResolved ? 'resolved' : ''} ${isWinningOutcome ? 'winning-outcome' : ''}`}>
+      {isBest && !isResolved && (
+        <div className="best-indicator"></div>
+      )}
+      {isResolved && (
+        <div className="resolved-indicator">
+          {isWinningOutcome ? '✓' : '✗'}
+        </div>
       )}
       <div className={`odds-price ${outcome === 'yes' ? 'yes-price' : 'no-price'}`}>
         {price}¢
+        {isResolved && <span className="resolved-label">RESOLVED</span>}
       </div>
       <div className="odds-volume">
         Vol: {formatVolume(platformMarket.volume)}
@@ -37,9 +44,9 @@ const PlatformOdds: React.FC<PlatformOddsProps> = ({ platformMarket, outcome, is
         href={platformMarket.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="platform-link"
+        className={`platform-link ${isResolved ? 'resolved-link' : ''}`}
       >
-        Bet Now
+        {isResolved ? 'View Result' : 'Bet Now'}
       </a>
     </div>
   );

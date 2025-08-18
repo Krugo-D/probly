@@ -8,6 +8,8 @@ export interface PlatformMarket {
     platform: string;
     url: string;
     lastUpdated: Date;
+    isResolved?: boolean;
+    resolvedOutcome?: 'yes' | 'no';
 }
 export interface KalshiMarketResponse {
     market: {

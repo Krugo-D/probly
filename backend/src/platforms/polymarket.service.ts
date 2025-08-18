@@ -70,6 +70,10 @@ export class PolymarketService {
 
       const volume = Number(chosen.volume ?? 0);
 
+      // Detect if market is resolved (extreme prices or closed status)
+      const isResolved = chosen.closed || yes === 100 || yes === 0;
+      const resolvedOutcome = isResolved ? (yes === 100 ? 'yes' : yes === 0 ? 'no' : undefined) : undefined;
+
       return {
         id: chosen.slug,
         title: chosen.question,
@@ -79,6 +83,8 @@ export class PolymarketService {
         platform: 'Polymarket',
         url: `https://polymarket.com/event/${event.slug}`,
         lastUpdated: new Date(),
+        isResolved,
+        resolvedOutcome,
       };
     } catch (error) {
       this.logger.error(`Failed to find Polymarket market for event ${eventSlug}:`, error.message);

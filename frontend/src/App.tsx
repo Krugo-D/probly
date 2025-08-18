@@ -24,6 +24,8 @@ export interface PlatformMarket {
   platform: string;
   url: string;
   lastUpdated: Date;
+  isResolved?: boolean; // true if market is resolved
+  resolvedOutcome?: 'yes' | 'no'; // which outcome won
 }
 
 function App() {

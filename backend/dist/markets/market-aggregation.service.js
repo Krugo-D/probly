@@ -189,8 +189,9 @@ let MarketAggregationService = MarketAggregationService_1 = class MarketAggregat
                 this.logger.log(`Processing Bitcoin market for dynamic matching: ${bitcoinMarket.title} (target: $${cutoff.targetPrice.toLocaleString()})`);
                 const suitableManifoldMarket = bitcoinMarkets.find(m => {
                     const q = m.question;
-                    return isYearEnd2025(q) && (matchesTargetPrice(q, cutoff.targetPrice) ||
-                        /above|over|higher/.test(q.toLowerCase()));
+                    return isYearEnd2025(q) &&
+                        matchesTargetPrice(q, cutoff.targetPrice) &&
+                        /above|over|higher|reach/.test(q.toLowerCase());
                 });
                 if (suitableManifoldMarket) {
                     this.logger.log(`Found suitable Manifold market: ${suitableManifoldMarket.question}`);
