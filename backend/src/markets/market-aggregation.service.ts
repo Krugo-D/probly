@@ -39,12 +39,48 @@ export class MarketAggregationService {
   // Manual market mappings - this is where you'll add new markets
   private readonly marketMappings: ManualMarketMapping[] = [
     {
+      id: 'bitcoin-100k-2025',
+      title: 'Bitcoin >$100k in 2025',
+      description: 'Will Bitcoin reach above $100,000 in 2025?',
+      platforms: {
+        kalshi: { seriesTicker: 'KXBTCMAXY', targetPrice: 100000 },
+        polymarket: { eventSlug: 'what-price-will-bitcoin-hit-in-2025', targetPrice: 100000 },
+      },
+    },
+    {
+      id: 'bitcoin-125k-2025',
+      title: 'Bitcoin >$125k in 2025',
+      description: 'Will Bitcoin reach above $125,000 in 2025?',
+      platforms: {
+        kalshi: { seriesTicker: 'KXBTCMAXY', targetPrice: 125000 },
+        polymarket: { eventSlug: 'what-price-will-bitcoin-hit-in-2025', targetPrice: 125000 },
+      },
+    },
+    {
       id: 'bitcoin-150k-2025',
       title: 'Bitcoin >$150k in 2025',
       description: 'Will Bitcoin reach above $150,000 in 2025?',
       platforms: {
         kalshi: { seriesTicker: 'KXBTCMAXY', targetPrice: 150000 },
         polymarket: { eventSlug: 'what-price-will-bitcoin-hit-in-2025', targetPrice: 150000 },
+      },
+    },
+    {
+      id: 'bitcoin-175k-2025',
+      title: 'Bitcoin >$175k in 2025',
+      description: 'Will Bitcoin reach above $175,000 in 2025?',
+      platforms: {
+        kalshi: { seriesTicker: 'KXBTCMAXY', targetPrice: 175000 },
+        polymarket: { eventSlug: 'what-price-will-bitcoin-hit-in-2025', targetPrice: 175000 },
+      },
+    },
+    {
+      id: 'bitcoin-200k-2025',
+      title: 'Bitcoin >$200k in 2025',
+      description: 'Will Bitcoin reach above $200,000 in 2025?',
+      platforms: {
+        kalshi: { seriesTicker: 'KXBTCMAXY', targetPrice: 200000 },
+        polymarket: { eventSlug: 'what-price-will-bitcoin-hit-in-2025', targetPrice: 200000 },
       },
     },
   ];
@@ -105,6 +141,7 @@ export class MarketAggregationService {
           /end\s+of\s+2025/.test(q)
         );
       };
+      
       const matchesTargetPrice = (text: string, priceUsd: number): boolean => {
         const q = text.replace(/[,\s]/g, '').toLowerCase();
         const kStr = `${Math.round(priceUsd / 1000)}k`;
@@ -118,43 +155,56 @@ export class MarketAggregationService {
         );
       };
 
-      // Try to match with existing Bitcoin market
-      const bitcoinMarket = existingMarkets.find(m => m.id === 'bitcoin-150k-2025');
-      if (bitcoinMarket) {
-        this.logger.log(`Found existing Bitcoin market: ${bitcoinMarket.title}`);
-        
-        // Look for a Manifold market that could be about Bitcoin reaching $150k+
-        const suitableManifoldMarket = bitcoinMarkets.find(m => {
-          const q = m.question;
-          return isYearEnd2025(q) && (matchesTargetPrice(q, 150000) || /above|over|higher/.test(q.toLowerCase()));
-        });
+      // Try to match with existing Bitcoin markets
+      const bitcoinCutoffs = [
+        { id: 'bitcoin-100k-2025', targetPrice: 100000 },
+        { id: 'bitcoin-125k-2025', targetPrice: 125000 },
+        { id: 'bitcoin-150k-2025', targetPrice: 150000 },
+        { id: 'bitcoin-175k-2025', targetPrice: 175000 },
+        { id: 'bitcoin-200k-2025', targetPrice: 200000 },
+      ];
 
-        if (suitableManifoldMarket) {
-          this.logger.log(`Found suitable Manifold market: ${suitableManifoldMarket.question}`);
+      for (const cutoff of bitcoinCutoffs) {
+        const bitcoinMarket = existingMarkets.find(m => m.id === cutoff.id);
+        if (bitcoinMarket) {
+          this.logger.log(`Processing Bitcoin market: ${bitcoinMarket.title} (target: $${cutoff.targetPrice.toLocaleString()})`);
           
-          const manifoldPlatform = await this.manifoldService.fetchMarket(suitableManifoldMarket.id);
-          if (manifoldPlatform) {
-            this.logger.log(`Successfully fetched Manifold market: ${manifoldPlatform.title}`);
-            bitcoinMarket.platforms.push(manifoldPlatform);
-            
-            // Recalculate best odds and total volume
-            bitcoinMarket.bestYesOdds = bitcoinMarket.platforms.reduce((best, current) =>
-              current.yesPrice > best.yesPrice ? current : best
+          // Look for a Manifold market that could be about Bitcoin reaching this cutoff
+          const suitableManifoldMarket = bitcoinMarkets.find(m => {
+            const q = m.question;
+            return isYearEnd2025(q) && (
+              matchesTargetPrice(q, cutoff.targetPrice) || 
+              /above|over|higher/.test(q.toLowerCase())
             );
-            bitcoinMarket.bestNoOdds = bitcoinMarket.platforms.reduce((best, current) =>
-              current.noPrice > best.noPrice ? current : best
-            );
-            bitcoinMarket.totalVolume = bitcoinMarket.platforms.reduce((sum, platform) => sum + platform.volume, 0);
+          });
+
+          if (suitableManifoldMarket) {
+            this.logger.log(`Found suitable Manifold market: ${suitableManifoldMarket.question}`);
             
-            this.logger.log(`Added Manifold market to Bitcoin comparison: ${manifoldPlatform.id}`);
+            const manifoldPlatform = await this.manifoldService.fetchMarket(suitableManifoldMarket.id);
+            if (manifoldPlatform) {
+              this.logger.log(`Successfully fetched Manifold market: ${manifoldPlatform.title}`);
+              bitcoinMarket.platforms.push(manifoldPlatform);
+              
+              // Recalculate best odds and total volume
+              bitcoinMarket.bestYesOdds = bitcoinMarket.platforms.reduce((best, current) =>
+                current.yesPrice > best.yesPrice ? current : best
+              );
+              bitcoinMarket.bestNoOdds = bitcoinMarket.platforms.reduce((best, current) =>
+                current.noPrice > best.noPrice ? current : best
+              );
+              bitcoinMarket.totalVolume = bitcoinMarket.platforms.reduce((sum, platform) => sum + platform.volume, 0);
+              
+              this.logger.log(`Added Manifold market to Bitcoin comparison: ${manifoldPlatform.id}`);
+            } else {
+              this.logger.warn(`Failed to fetch Manifold market: ${suitableManifoldMarket.id}`);
+            }
           } else {
-            this.logger.warn(`Failed to fetch Manifold market: ${suitableManifoldMarket.id}`);
+            this.logger.log(`No suitable Manifold market found for ${cutoff.id} ($${cutoff.targetPrice.toLocaleString()})`);
           }
         } else {
-          this.logger.log('No suitable Manifold market found for Bitcoin comparison');
+          this.logger.log(`No existing Bitcoin market found for ${cutoff.id}`);
         }
-      } else {
-        this.logger.log('No existing Bitcoin market found to match with Manifold');
       }
     } catch (error) {
       this.logger.error('Failed to find and add Manifold markets:', error.message);
