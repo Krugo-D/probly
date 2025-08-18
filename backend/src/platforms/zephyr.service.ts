@@ -37,19 +37,7 @@ export class ZephyrService {
         url: 'https://zephyr.digital/markets/view/172-ukraine-and-russia-ceasefire-in-2025/',
       },
     ],
-    [
-      'bitcoin-130k-2025',
-      {
-        id: '201',
-        question: 'Will Bitcoin reach $130,000 in 2025?',
-        yesPrice: 75,
-        noPrice: 25,
-        volume: 1500, // Estimated volume
-        status: 'live',
-        endDate: '2025-12-31',
-        url: 'https://zephyr.digital/markets/view/201-bitcoin-130k-2025/',
-      },
-    ],
+
   ]);
 
   constructor(private readonly httpService: HttpService) {}

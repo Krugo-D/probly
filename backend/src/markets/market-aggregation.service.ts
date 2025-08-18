@@ -50,9 +50,7 @@ export class MarketAggregationService {
       title: 'Bitcoin >$130k in 2025',
       description: 'Will Bitcoin reach $130,000 in 2025?',
       platforms: {
-
         manifold: { marketId: 'ONAgpzSqqz' },
-        zephyr: { marketId: 'bitcoin-130k-2025' },
         polymarket: { marketId: 'will-bitcoin-reach-130000-by-december-31-2025-911-832' },
       },
     },
