@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { Market, MarketAggregationService } from './market-aggregation.service';
 
 @Injectable()
@@ -7,8 +8,9 @@ export class MarketsService {
 
   constructor(private readonly marketAggregationService: MarketAggregationService) {}
 
-  // @Cron(CronExpression.EVERY_5_MINUTES)
+  @Cron(CronExpression.EVERY_5_MINUTES)
   async handleCron() {
+    this.logger.log('Automatic market update triggered by cron job');
     await this.updateMarkets();
   }
 
