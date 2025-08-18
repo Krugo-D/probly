@@ -1,8 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
-import * as cheerio from 'cheerio';
+// const cheerio = require('cheerio'); // Removed due to dependency conflicts
 import * as puppeteer from 'puppeteer';
-import { firstValueFrom } from 'rxjs';
 import { PlatformMarket } from './kalshi.service';
 
 export interface ZephyrMarketData {
@@ -182,45 +181,11 @@ export class ZephyrService {
   }
 
   /**
-   * Strategy 3: Simple HTTP scraping with Cheerio (fallback)
+   * Strategy 3: Simple HTTP scraping fallback (disabled due to dependency issues)
    */
   private async scrapeMarketWithHttp(marketId: string): Promise<ZephyrMarketData | null> {
-    try {
-      const url = `${this.baseUrl}/markets/view/${marketId}/`;
-      
-      const response = await firstValueFrom(
-        this.httpService.get(url, {
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          },
-        })
-      );
-
-      const $ = cheerio.load(response.data);
-      
-      // Try to extract basic information from the static HTML
-      const title = $('.bb-view .title, .bb-view .h, h1, h2').first().text().trim();
-      
-      if (!title) {
-        this.logger.warn(`No title found for market ${marketId} in static HTML`);
-        return null;
-      }
-
-      // Basic fallback data since dynamic content won't be available
-      return {
-        id: marketId,
-        question: title,
-        yesPrice: 50, // Default values since dynamic content is not available
-        noPrice: 50,
-        volume: 0,
-        status: 'unknown',
-        endDate: '2025-12-31',
-        url: `${this.baseUrl}/markets/view/${marketId}/`,
-      };
-    } catch (error) {
-      this.logger.error(`HTTP scraping failed for market ${marketId}:`, error.message);
-      return null;
-    }
+    this.logger.warn(`HTTP scraping with cheerio disabled due to dependency conflicts for market ${marketId}`);
+    return null;
   }
 
   /**
