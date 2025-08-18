@@ -8,7 +8,8 @@ export interface ManifoldMarketResponse {
   question: string;
   outcomeType: string;
   probability: number;
-  volume24Hours: number;
+  volume24Hours?: number;
+  volume?: number;
   closeTime: number;
   isResolved: boolean;
   url?: string;
@@ -52,7 +53,7 @@ export class ManifoldService {
         title: market.question,
         yesPrice,
         noPrice,
-        volume: market.volume24Hours,
+        volume: market.volume ?? market.volume24Hours ?? 0,
         platform: 'Manifold',
         url: market.url ?? `https://manifold.markets/market/${market.id}`,
         lastUpdated: new Date(),

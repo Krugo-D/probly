@@ -19,12 +19,80 @@ interface PolymarketEventResponseItem {
   }>;
 }
 
+interface PolymarketMarketResponse {
+  id: string;
+  slug: string;
+  question: string;
+  outcomes: string; // JSON string: ["Yes","No"]
+  outcomePrices: string; // JSON string: ["0.44","0.56"]
+  volume: string; // numeric string
+  active: boolean;
+  closed: boolean;
+  groupItemTitle?: string; // For markets within a group
+}
+
 @Injectable()
 export class PolymarketService {
   private readonly logger = new Logger(PolymarketService.name);
   private readonly baseUrl = 'https://gamma-api.polymarket.com';
 
   constructor(private readonly httpService: HttpService) {}
+
+  async fetchMarket(marketId: string): Promise<PlatformMarket | null> {
+    try {
+      this.logger.log(`Fetching Polymarket market by ID: ${marketId}`);
+      
+      // Try to find the market by slug/ID
+      const response = await firstValueFrom(
+        this.httpService.get<PolymarketMarketResponse[]>(`${this.baseUrl}/markets?slug=${marketId}`)
+      );
+
+      const markets = response.data;
+      const targetMarket = markets.find(m => m.slug === marketId);
+
+      if (!targetMarket) {
+        this.logger.warn(`Polymarket market not found: ${marketId}`);
+        return null;
+      }
+
+      if (!targetMarket.active || targetMarket.closed) {
+        this.logger.warn(`Polymarket market is not active: ${marketId}`);
+      }
+
+      let yes = 0;
+      let no = 0;
+      try {
+        const prices = JSON.parse(targetMarket.outcomePrices) as [string, string];
+        yes = Math.round(parseFloat(prices[0]) * 100);
+        no = Math.round(parseFloat(prices[1]) * 100);
+      } catch (e) {
+        this.logger.error(`Failed to parse Polymarket outcomePrices for ${targetMarket.slug}: ${targetMarket.outcomePrices}`);
+        return null;
+      }
+
+      const volume = Number(targetMarket.volume ?? 0);
+
+      // Detect if market is resolved (extreme prices or closed status)
+      const isResolved = targetMarket.closed || yes === 100 || yes === 0;
+      const resolvedOutcome = isResolved ? (yes === 100 ? 'yes' : yes === 0 ? 'no' : undefined) : undefined;
+
+      return {
+        id: targetMarket.slug,
+        title: targetMarket.question,
+        yesPrice: yes,
+        noPrice: no,
+        volume,
+        platform: 'Polymarket',
+        url: `https://polymarket.com/event/${targetMarket.slug}`,
+        lastUpdated: new Date(),
+        isResolved,
+        resolvedOutcome,
+      };
+    } catch (error) {
+      this.logger.error(`Failed to fetch Polymarket market ${marketId}:`, error.message);
+      return null;
+    }
+  }
 
   /**
    * Find a market within an event (by slug) that matches a given price threshold, e.g. $150,000

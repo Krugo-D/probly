@@ -26,7 +26,9 @@ const PlatformOdds: React.FC<PlatformOddsProps> = ({ platformMarket, outcome, is
   return (
     <div className={`platform-odds ${outcome} ${isBest ? 'best-odds' : ''} ${isResolved ? 'resolved' : ''} ${isWinningOutcome ? 'winning-outcome' : ''}`}>
       {isBest && !isResolved && (
-        <div className="best-indicator"></div>
+        <div className={`winner-badge ${outcome === 'yes' ? 'yes-winner' : 'no-winner'}`}>
+          Best {outcome === 'yes' ? 'Yes' : 'No'}
+        </div>
       )}
       {isResolved && (
         <div className="resolved-indicator">

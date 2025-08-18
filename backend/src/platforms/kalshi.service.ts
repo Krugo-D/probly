@@ -19,7 +19,7 @@ export interface KalshiMarketResponse {
   market: {
     ticker: string;
     title: string;
-    yes_price: number;
+    last_price: number;
     volume: number;
     status: string;
   };
@@ -52,8 +52,8 @@ export class KalshiService {
 
       const market = response.data.market;
 
-      // Kalshi provides yes_price, no_price is 100 - yes_price
-      const yesPrice = market.yes_price;
+      // Kalshi provides last_price, no_price is 100 - last_price
+      const yesPrice = market.last_price;
       const noPrice = 100 - yesPrice;
 
       return {

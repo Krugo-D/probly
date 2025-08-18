@@ -31,22 +31,109 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.3); /* Darker shadow for dark theme */
 }
 
-/* Best marker: subtle glow and thicker border */
+/* Best marker: winner badge with animations */
 .platform-odds.best-odds {
   border-width: 3px; /* slightly thicker border */
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0,0,0,0.4); /* Subtle white glow + shadow */
+  animation: winner-pulse 2s ease-in-out infinite;
+  transform-origin: center;
 }
 
-/* Small best indicator */
-.best-indicator {
+/* Winner pulse animation */
+@keyframes winner-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.4), 0 4px 12px rgba(0,0,0,0.4);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.7), 0 0 30px rgba(255, 215, 0, 0.3), 0 6px 16px rgba(0,0,0,0.4);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.4), 0 4px 12px rgba(0,0,0,0.4);
+  }
+}
+
+/* Enhanced pulse for yes (green) best odds */
+.platform-odds.best-odds.yes {
+  animation: winner-pulse-green 2s ease-in-out infinite;
+}
+
+@keyframes winner-pulse-green {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.4), 0 4px 12px rgba(0,0,0,0.4);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.7), 0 0 30px rgba(74, 222, 128, 0.3), 0 6px 16px rgba(0,0,0,0.4);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.4), 0 4px 12px rgba(0,0,0,0.4);
+  }
+}
+
+/* Enhanced pulse for no (red) best odds */
+.platform-odds.best-odds.no {
+  animation: winner-pulse-red 2s ease-in-out infinite;
+}
+
+@keyframes winner-pulse-red {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(248, 113, 113, 0.4), 0 4px 12px rgba(0,0,0,0.4);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 20px rgba(248, 113, 113, 0.7), 0 0 30px rgba(248, 113, 113, 0.3), 0 6px 16px rgba(0,0,0,0.4);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(248, 113, 113, 0.4), 0 4px 12px rgba(0,0,0,0.4);
+  }
+}
+
+/* Winner badge */
+.winner-badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fbbf24; /* Gold dot */
-  box-shadow: 0 0 6px rgba(251, 191, 36, 0.6); /* Gold glow */
+  top: -8px;
+  right: -8px;
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: #1f2937;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.4);
+  animation: badge-bounce 1.5s ease-in-out infinite;
+  z-index: 10;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Badge bounce animation */
+@keyframes badge-bounce {
+  0%, 100% {
+    transform: translateY(0px) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-5deg);
+  }
+}
+
+/* Green winner badge for yes */
+.winner-badge.yes-winner {
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(74, 222, 128, 0.4);
+}
+
+/* Red winner badge for no */
+.winner-badge.no-winner {
+  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(248, 113, 113, 0.4);
 }
 
 /* Resolved market styles */

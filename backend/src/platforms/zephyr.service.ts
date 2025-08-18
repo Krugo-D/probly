@@ -1,9 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
+import { Injectable, Logger } from '@nestjs/common';
+import * as cheerio from 'cheerio';
+import * as puppeteer from 'puppeteer';
 import { firstValueFrom } from 'rxjs';
 import { PlatformMarket } from './kalshi.service';
-import * as puppeteer from 'puppeteer';
-import * as cheerio from 'cheerio';
 
 export interface ZephyrMarketData {
   id: string;
@@ -35,6 +35,19 @@ export class ZephyrService {
         status: 'live',
         endDate: '2025-12-31',
         url: 'https://zephyr.digital/markets/view/172-ukraine-and-russia-ceasefire-in-2025/',
+      },
+    ],
+    [
+      'bitcoin-130k-2025',
+      {
+        id: '201',
+        question: 'Will Bitcoin reach $130,000 in 2025?',
+        yesPrice: 75,
+        noPrice: 25,
+        volume: 1500, // Estimated volume
+        status: 'live',
+        endDate: '2025-12-31',
+        url: 'https://zephyr.digital/markets/view/201-bitcoin-130k-2025/',
       },
     ],
   ]);
