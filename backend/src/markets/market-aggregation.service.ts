@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { KalshiService, PlatformMarket } from '../platforms/kalshi.service';
 import { ManifoldService } from '../platforms/manifold.service';
 import { PolymarketService } from '../platforms/polymarket.service';
+import { ZephyrService } from '../platforms/zephyr.service';
 
 export interface Market {
   id: string;
@@ -21,6 +22,7 @@ export interface ManualMarketMapping {
     kalshi: { seriesTicker: string; targetPrice: number };
     polymarket: { eventSlug: string; targetPrice: number };
     manifold?: { marketId: string; targetPrice?: number };
+    zephyr?: { marketId: string; targetPrice?: number };
   };
 }
 
@@ -34,6 +36,7 @@ export class MarketAggregationService {
     private readonly kalshiService: KalshiService,
     private readonly polymarketService: PolymarketService,
     private readonly manifoldService: ManifoldService,
+    private readonly zephyrService: ZephyrService,
   ) {}
 
   // Manual market mappings - this is where you'll add new markets
@@ -94,6 +97,16 @@ export class MarketAggregationService {
         manifold: { marketId: 'ONAgpzSqqz', targetPrice: 130000 },
       },
     },
+    {
+      id: 'ukraine-ceasefire-2025',
+      title: 'Ukraine-Russia Ceasefire in 2025',
+      description: 'Will there be a ceasefire between Ukraine and Russia in 2025?',
+      platforms: {
+        kalshi: { seriesTicker: 'UKRAINE', targetPrice: 1 }, // Placeholder - may not exist
+        polymarket: { eventSlug: 'ukraine-ceasefire-2025', targetPrice: 1 }, // Placeholder
+        zephyr: { marketId: 'ukraine-russia-ceasefire-2025' },
+      },
+    },
   ];
 
   async updateMarkets(): Promise<void> {
@@ -115,6 +128,7 @@ export class MarketAggregationService {
 
       // Try to find additional Manifold markets that could match existing ones
       await this.findAndAddManifoldMarkets(markets);
+      await this.findAndAddZephyrMarkets(markets);
 
       this.cachedMarkets = markets;
       this.lastUpdate = new Date();
@@ -257,6 +271,56 @@ export class MarketAggregationService {
     }
   }
 
+  private async findAndAddZephyrMarkets(existingMarkets: Market[]): Promise<void> {
+    try {
+      this.logger.log('Searching for suitable Zephyr markets to match with existing ones...');
+      
+      // Find ceasefire-related markets on Zephyr
+      const ceasefireMarkets = await this.zephyrService.findCeasefireMarkets();
+      this.logger.log(`Found ${ceasefireMarkets.length} ceasefire-related markets on Zephyr`);
+      
+      if (ceasefireMarkets.length > 0) {
+        this.logger.log('Ceasefire markets found:');
+        ceasefireMarkets.forEach(m => {
+          this.logger.log(`- ${m.question} (ID: ${m.id}, YES: ${m.yesPrice}%, Volume: ${m.volume})`);
+        });
+      }
+
+      // Try to match with existing ceasefire market
+      const ceasefireMarket = existingMarkets.find(m => m.id === 'ukraine-ceasefire-2025');
+      if (ceasefireMarket && ceasefireMarkets.length > 0) {
+        this.logger.log(`Processing ceasefire market: ${ceasefireMarket.title}`);
+        
+        // Use the first ceasefire market found
+        const zephyrMarket = ceasefireMarkets[0];
+        const platformMarket = await this.zephyrService.fetchMarket('ukraine-russia-ceasefire-2025');
+        
+        if (platformMarket) {
+          // Check if Zephyr market already exists
+          const existingZephyr = ceasefireMarket.platforms.find(p => p.platform === 'Zephyr');
+          if (!existingZephyr) {
+            ceasefireMarket.platforms.push(platformMarket);
+            
+            // Recalculate best odds and total volume
+            ceasefireMarket.bestYesOdds = ceasefireMarket.platforms.reduce((best, current) =>
+              current.yesPrice > best.yesPrice ? current : best
+            );
+            ceasefireMarket.bestNoOdds = ceasefireMarket.platforms.reduce((best, current) =>
+              current.noPrice > best.noPrice ? current : best
+            );
+            ceasefireMarket.totalVolume = ceasefireMarket.platforms.reduce((sum, platform) => sum + platform.volume, 0);
+            
+            this.logger.log(`Added Zephyr market to ${ceasefireMarket.title}: YES ${platformMarket.yesPrice}%`);
+          } else {
+            this.logger.log(`Zephyr market already exists for ${ceasefireMarket.title}`);
+          }
+        }
+      }
+    } catch (error) {
+      this.logger.error('Failed to find and add Zephyr markets:', error.message);
+    }
+  }
+
   private async aggregateMarket(mapping: ManualMarketMapping): Promise<Market | null> {
     try {
       this.logger.log(`Fetching Kalshi market in series ${mapping.platforms.kalshi.seriesTicker} for price $${mapping.platforms.kalshi.targetPrice}`);
@@ -271,6 +335,13 @@ export class MarketAggregationService {
         mapping.platforms.polymarket.targetPrice
       );
 
+      // Fetch Zephyr market if configured
+      let zephyrMarket: PlatformMarket | null = null;
+      if (mapping.platforms.zephyr) {
+        this.logger.log(`Fetching Zephyr market ${mapping.platforms.zephyr.marketId}`);
+        zephyrMarket = await this.zephyrService.fetchMarket(mapping.platforms.zephyr.marketId);
+      }
+
       const platforms: PlatformMarket[] = [];
       if (kalshiMarket) {
         platforms.push(kalshiMarket);
@@ -279,6 +350,10 @@ export class MarketAggregationService {
       if (polymarketMarket) {
         platforms.push(polymarketMarket);
         this.logger.log(`Polymarket market loaded: ${polymarketMarket.title} - Yes: ${polymarketMarket.yesPrice}¢, No: ${polymarketMarket.noPrice}¢, Volume: ${polymarketMarket.volume}`);
+      }
+      if (zephyrMarket) {
+        platforms.push(zephyrMarket);
+        this.logger.log(`Zephyr market loaded: ${zephyrMarket.title} - Yes: ${zephyrMarket.yesPrice}¢, No: ${zephyrMarket.noPrice}¢, Volume: ${zephyrMarket.volume}`);
       }
 
       if (platforms.length === 0) {

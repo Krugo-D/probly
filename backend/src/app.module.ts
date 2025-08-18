@@ -7,6 +7,7 @@ import { MarketsController } from './markets/markets.controller';
 import { MarketsService } from './markets/markets.service';
 import { KalshiService } from './platforms/kalshi.service';
 import { ManifoldService } from './platforms/manifold.service';
+import { ZephyrService } from './platforms/zephyr.service';
 import { PolymarketService } from './platforms/polymarket.service';
 
 @Module({
@@ -23,6 +24,7 @@ import { PolymarketService } from './platforms/polymarket.service';
     KalshiService,
     PolymarketService,
     ManifoldService,
+    ZephyrService,
     MarketAggregationService,
   ],
 })

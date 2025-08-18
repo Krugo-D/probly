@@ -16,6 +16,7 @@ const markets_controller_1 = require("./markets/markets.controller");
 const markets_service_1 = require("./markets/markets.service");
 const kalshi_service_1 = require("./platforms/kalshi.service");
 const manifold_service_1 = require("./platforms/manifold.service");
+const zephyr_service_1 = require("./platforms/zephyr.service");
 const polymarket_service_1 = require("./platforms/polymarket.service");
 let AppModule = class AppModule {
 };
@@ -35,6 +36,7 @@ exports.AppModule = AppModule = __decorate([
             kalshi_service_1.KalshiService,
             polymarket_service_1.PolymarketService,
             manifold_service_1.ManifoldService,
+            zephyr_service_1.ZephyrService,
             market_aggregation_service_1.MarketAggregationService,
         ],
     })
