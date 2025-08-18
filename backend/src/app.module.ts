@@ -1,11 +1,12 @@
+import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
-import { HttpModule } from '@nestjs/axios';
 import { MarketAggregationService } from './markets/market-aggregation.service';
 import { MarketsController } from './markets/markets.controller';
 import { MarketsService } from './markets/markets.service';
 import { KalshiService } from './platforms/kalshi.service';
+import { ManifoldService } from './platforms/manifold.service';
 import { PolymarketService } from './platforms/polymarket.service';
 
 @Module({
@@ -21,6 +22,7 @@ import { PolymarketService } from './platforms/polymarket.service';
     MarketsService,
     KalshiService,
     PolymarketService,
+    ManifoldService,
     MarketAggregationService,
   ],
 })

@@ -13,11 +13,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MarketAggregationService = void 0;
 const common_1 = require("@nestjs/common");
 const kalshi_service_1 = require("../platforms/kalshi.service");
+const manifold_service_1 = require("../platforms/manifold.service");
 const polymarket_service_1 = require("../platforms/polymarket.service");
 let MarketAggregationService = MarketAggregationService_1 = class MarketAggregationService {
-    constructor(kalshiService, polymarketService) {
+    constructor(kalshiService, polymarketService, manifoldService) {
         this.kalshiService = kalshiService;
         this.polymarketService = polymarketService;
+        this.manifoldService = manifoldService;
         this.logger = new common_1.Logger(MarketAggregationService_1.name);
         this.cachedMarkets = [];
         this.lastUpdate = null;
@@ -48,6 +50,7 @@ let MarketAggregationService = MarketAggregationService_1 = class MarketAggregat
                     this.logger.warn(`Failed to aggregate market: ${mapping.title}`);
                 }
             }
+            await this.findAndAddManifoldMarkets(markets);
             this.cachedMarkets = markets;
             this.lastUpdate = new Date();
             this.logger.log(`Market update completed. ${markets.length} markets available.`);
@@ -55,6 +58,69 @@ let MarketAggregationService = MarketAggregationService_1 = class MarketAggregat
         catch (error) {
             this.logger.error('Failed to update markets:', error.message);
             throw error;
+        }
+    }
+    async findAndAddManifoldMarkets(existingMarkets) {
+        try {
+            this.logger.log('Searching for suitable Manifold markets to match with existing ones...');
+            const bitcoinMarkets = await this.manifoldService.findBitcoinMarkets();
+            this.logger.log(`Found ${bitcoinMarkets.length} Bitcoin-related markets on Manifold`);
+            if (bitcoinMarkets.length > 0) {
+                this.logger.log('Sample Bitcoin markets found:');
+                bitcoinMarkets.slice(0, 3).forEach(m => {
+                    this.logger.log(`- ${m.question} (ID: ${m.id}, Probability: ${m.probability}, Volume: ${m.volume24Hours})`);
+                });
+            }
+            const isYearEnd2025 = (text) => {
+                const q = text.toLowerCase();
+                return (/dec\.?\s*31\s*,?\s*2025/.test(q) ||
+                    /december\s*31\s*,?\s*2025/.test(q) ||
+                    /by\s+the\s+end\s+of\s+2025/.test(q) ||
+                    /by\s+eoy\s*2025/.test(q) ||
+                    /end\s+of\s+2025/.test(q));
+            };
+            const matchesTargetPrice = (text, priceUsd) => {
+                const q = text.replace(/[,\s]/g, '').toLowerCase();
+                const kStr = `${Math.round(priceUsd / 1000)}k`;
+                const numericStr = `${priceUsd}`;
+                return (q.includes(`$${kStr}`) ||
+                    q.includes(`${kStr}`) ||
+                    q.includes(`$${numericStr}`) ||
+                    q.includes(`${numericStr}`) ||
+                    q.includes(`$${Math.round(priceUsd / 1000)}000`));
+            };
+            const bitcoinMarket = existingMarkets.find(m => m.id === 'bitcoin-150k-2025');
+            if (bitcoinMarket) {
+                this.logger.log(`Found existing Bitcoin market: ${bitcoinMarket.title}`);
+                const suitableManifoldMarket = bitcoinMarkets.find(m => {
+                    const q = m.question;
+                    return isYearEnd2025(q) && (matchesTargetPrice(q, 150000) || /above|over|higher/.test(q.toLowerCase()));
+                });
+                if (suitableManifoldMarket) {
+                    this.logger.log(`Found suitable Manifold market: ${suitableManifoldMarket.question}`);
+                    const manifoldPlatform = await this.manifoldService.fetchMarket(suitableManifoldMarket.id);
+                    if (manifoldPlatform) {
+                        this.logger.log(`Successfully fetched Manifold market: ${manifoldPlatform.title}`);
+                        bitcoinMarket.platforms.push(manifoldPlatform);
+                        bitcoinMarket.bestYesOdds = bitcoinMarket.platforms.reduce((best, current) => current.yesPrice > best.yesPrice ? current : best);
+                        bitcoinMarket.bestNoOdds = bitcoinMarket.platforms.reduce((best, current) => current.noPrice > best.noPrice ? current : best);
+                        bitcoinMarket.totalVolume = bitcoinMarket.platforms.reduce((sum, platform) => sum + platform.volume, 0);
+                        this.logger.log(`Added Manifold market to Bitcoin comparison: ${manifoldPlatform.id}`);
+                    }
+                    else {
+                        this.logger.warn(`Failed to fetch Manifold market: ${suitableManifoldMarket.id}`);
+                    }
+                }
+                else {
+                    this.logger.log('No suitable Manifold market found for Bitcoin comparison');
+                }
+            }
+            else {
+                this.logger.log('No existing Bitcoin market found to match with Manifold');
+            }
+        }
+        catch (error) {
+            this.logger.error('Failed to find and add Manifold markets:', error.message);
         }
     }
     async aggregateMarket(mapping) {
@@ -108,6 +174,7 @@ exports.MarketAggregationService = MarketAggregationService;
 exports.MarketAggregationService = MarketAggregationService = MarketAggregationService_1 = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [kalshi_service_1.KalshiService,
-        polymarket_service_1.PolymarketService])
+        polymarket_service_1.PolymarketService,
+        manifold_service_1.ManifoldService])
 ], MarketAggregationService);
 //# sourceMappingURL=market-aggregation.service.js.map

@@ -18,6 +18,7 @@ const Footer: React.FC = () => {
             <ul className="footer-links">
               <li><a href="https://kalshi.com" target="_blank" rel="noopener noreferrer">Kalshi</a></li>
               <li><a href="https://polymarket.com" target="_blank" rel="noopener noreferrer">Polymarket</a></li>
+              <li><a href="https://manifold.markets" target="_blank" rel="noopener noreferrer">Manifold</a></li>
             </ul>
           </div>
           

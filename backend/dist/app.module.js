@@ -7,14 +7,15 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AppModule = void 0;
+const axios_1 = require("@nestjs/axios");
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const schedule_1 = require("@nestjs/schedule");
-const axios_1 = require("@nestjs/axios");
 const market_aggregation_service_1 = require("./markets/market-aggregation.service");
 const markets_controller_1 = require("./markets/markets.controller");
 const markets_service_1 = require("./markets/markets.service");
 const kalshi_service_1 = require("./platforms/kalshi.service");
+const manifold_service_1 = require("./platforms/manifold.service");
 const polymarket_service_1 = require("./platforms/polymarket.service");
 let AppModule = class AppModule {
 };
@@ -33,6 +34,7 @@ exports.AppModule = AppModule = __decorate([
             markets_service_1.MarketsService,
             kalshi_service_1.KalshiService,
             polymarket_service_1.PolymarketService,
+            manifold_service_1.ManifoldService,
             market_aggregation_service_1.MarketAggregationService,
         ],
     })

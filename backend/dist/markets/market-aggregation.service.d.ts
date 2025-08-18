@@ -1,4 +1,5 @@
 import { KalshiService, PlatformMarket } from '../platforms/kalshi.service';
+import { ManifoldService } from '../platforms/manifold.service';
 import { PolymarketService } from '../platforms/polymarket.service';
 export interface Market {
     id: string;
@@ -22,17 +23,23 @@ export interface ManualMarketMapping {
             eventSlug: string;
             targetPrice: number;
         };
+        manifold?: {
+            marketId: string;
+            targetPrice?: number;
+        };
     };
 }
 export declare class MarketAggregationService {
     private readonly kalshiService;
     private readonly polymarketService;
+    private readonly manifoldService;
     private readonly logger;
     private cachedMarkets;
     private lastUpdate;
-    constructor(kalshiService: KalshiService, polymarketService: PolymarketService);
+    constructor(kalshiService: KalshiService, polymarketService: PolymarketService, manifoldService: ManifoldService);
     private readonly marketMappings;
     updateMarkets(): Promise<void>;
+    private findAndAddManifoldMarkets;
     private aggregateMarket;
     getMarkets(): Market[];
     getMarket(id: string): Market | undefined;
