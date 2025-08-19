@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { marketMappings } from '../config/market-mappings';
 import { KalshiService, PlatformMarket } from '../platforms/kalshi.service';
 import { ManifoldService } from '../platforms/manifold.service';
 import { PolymarketService } from '../platforms/polymarket.service';
@@ -46,59 +47,9 @@ export class MarketAggregationService {
     private readonly zephyrService: ZephyrService,
   ) {}
 
-  // Manual market mappings - this is where you'll add new markets
-  // To add a new market:
-  // 1. Find the specific market IDs on each platform (e.g., Kalshi ticker, Polymarket slug)
-  // 2. Add a new mapping with those exact IDs
-  // 3. The system will automatically fetch and update only these explicitly configured markets
-  private readonly marketMappings: ManualMarketMapping[] = [
-    {
-      id: 'bitcoin-130k-2025',
-      title: 'Bitcoin >$130k in 2025',
-      description: 'Will Bitcoin reach $130,000 in 2025?',
-      platforms: {
-        manifold: { marketId: 'ONAgpzSqqz' },
-        polymarket: { marketId: 'will-bitcoin-reach-130000-by-december-31-2025-911-832' },
-      },
-    },
-    {
-      id: 'ukraine-ceasefire-2025',
-      title: 'Ukraine-Russia Ceasefire in 2025',
-      description: 'Will there be a ceasefire between Ukraine and Russia in 2025?',
-      platforms: {
-        polymarket: { marketId: 'russia-x-ukraine-ceasefire-in-2025' },
-        zephyr: { marketId: '172-ukraine-and-russia-ceasefire-in-2025' }, // Real market: https://zephyr.digital/markets/view/172-ukraine-and-russia-ceasefire-in-2025/
-        // manifold: { marketId: 'hcSQssEN0S' }, // Too specific - October 15 deadline
-      },
-    },
-    {
-      id: 'sinner-us-open-2025',
-      title: 'Jannik Sinner Wins 2025 US Open',
-      description: 'Will Jannik Sinner win the 2025 US Open Men\'s Singles tournament?',
-      platforms: {
-        kalshi: { marketId: 'KXUSOMENSINGLES', type: 'series', playerName: 'Jannik Sinner' }, // Real series: https://kalshi.com/markets/kxusomensingles/us-open-mens-singles
-        zephyr: { marketId: '428-will-jannik-sinner-win-the-2025-us-open' }, // Real market: https://zephyr.digital/markets/view/428-will-jannik-sinner-win-the-2025-us-open/
-        polymarket: { marketId: 'will-jannik-sinner-win-the-2025-us-open' }, // Jannik Sinner individual market: https://polymarket.com/event/2025-us-open-winner-m
-      },
-    },
-    // To add more markets:
-    // 1. Find the specific market ID on each platform (e.g., Kalshi ticker, Polymarket slug)
-    // 2. Add a new mapping with those exact IDs
-    // 3. The system will automatically fetch and update only these explicitly configured markets
-    // 
-    // Example:
-    // {
-    //   id: 'bitcoin-150k-2025',
-    //   title: 'Bitcoin >$150k in 2025', 
-    //   description: 'Will Bitcoin reach above $150,000 in 2025?',
-    //   platforms: {
-    //     kalshi: { marketId: 'SPECIFIC_KALSHI_TICKER' },
-    //     polymarket: { marketId: 'specific-polymarket-slug' },
-    //     manifold: { marketId: 'ManifoldMarketId' },
-    //     zephyr: { marketId: 'zephyr-market-id' },
-    //   },
-    // },
-  ];
+  // Market mappings are now imported from config/market-mappings.ts
+  // This keeps the service clean and makes market management easier
+  private readonly marketMappings = marketMappings;
 
   async updateMarkets(): Promise<void> {
     try {
