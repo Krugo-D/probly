@@ -115,10 +115,10 @@
 /* Badge bounce animation */
 @keyframes badge-bounce {
   0%, 100% {
-    transform: translateY(0px) rotate(-5deg);
+    transform: translateY(0px) rotate(5deg);
   }
   50% {
-    transform: translateY(-3px) rotate(-5deg);
+    transform: translateY(-3px) rotate(5deg);
   }
 }
 

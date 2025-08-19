@@ -34,8 +34,8 @@ const MarketRow: React.FC<MarketRowProps> = ({ market, platforms }) => {
           </div>
         </td>
         <td className="outcome-name">
-          <span className="outcome-emoji">✅</span>
           <span className="outcome-text">Yes</span>
+          <span className="outcome-emoji">✅</span>
         </td>
         {platforms.map(platform => {
           const platformMarket = getPlatformMarket(platform);
@@ -60,8 +60,8 @@ const MarketRow: React.FC<MarketRowProps> = ({ market, platforms }) => {
       {/* No outcome row */}
       <tr className="outcome-row no-row">
         <td className="outcome-name">
-          <span className="outcome-emoji">❌</span>
           <span className="outcome-text">No</span>
+          <span className="outcome-emoji">❌</span>
         </td>
         {platforms.map(platform => {
           const platformMarket = getPlatformMarket(platform);
