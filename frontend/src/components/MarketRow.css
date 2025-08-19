@@ -42,11 +42,28 @@
 /* .outcome-row:hover { background-color: #f8f9fa; } */
 
 .outcome-name {
-  padding: 15px 10px;
+  padding: 15px 8px;
   text-align: center;
-  font-weight: 500;
+  font-weight: 600;
   color: #e5e5e5; /* Light text for dark mode */
-  width: 80px;
+  width: 70px;
+  min-width: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.outcome-emoji {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.outcome-text {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .yes-row .outcome-name {
@@ -60,11 +77,17 @@
 }
 
 .odds-cell {
-  padding: 15px 10px;
+  padding: 12px 8px;
   text-align: center;
   vertical-align: middle;
-  width: 160px; /* Fixed width for consistency */
-  min-width: 160px; /* Ensure minimum width */
+  width: 140px; /* Optimized width to match PlatformOdds */
+  min-width: 140px;
+  max-width: 180px;
+  display: table-cell;
+}
+
+.odds-cell > * {
+  margin: 0 auto; /* Center the PlatformOdds component */
 }
 
 .no-data {

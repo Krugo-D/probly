@@ -33,7 +33,10 @@ const MarketRow: React.FC<MarketRowProps> = ({ market, platforms }) => {
             <p className="total-volume">Total Volume: {formatVolume(market.totalVolume)}</p>
           </div>
         </td>
-        <td className="outcome-name">Yes</td>
+        <td className="outcome-name">
+          <span className="outcome-emoji">✅</span>
+          <span className="outcome-text">Yes</span>
+        </td>
         {platforms.map(platform => {
           const platformMarket = getPlatformMarket(platform);
           const isBest = platformMarket ? market.bestYesOdds.id === platformMarket.id : false;
@@ -56,7 +59,10 @@ const MarketRow: React.FC<MarketRowProps> = ({ market, platforms }) => {
       
       {/* No outcome row */}
       <tr className="outcome-row no-row">
-        <td className="outcome-name">No</td>
+        <td className="outcome-name">
+          <span className="outcome-emoji">❌</span>
+          <span className="outcome-text">No</span>
+        </td>
         {platforms.map(platform => {
           const platformMarket = getPlatformMarket(platform);
           const isBest = platformMarket ? market.bestNoOdds.id === platformMarket.id : false;
