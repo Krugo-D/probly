@@ -36,24 +36,31 @@
 
 .outcome-row {
   border-bottom: 1px solid #333333; /* Dark border for dark theme */
+  height: 80px; /* Ensure consistent row height */
+}
+
+.outcome-row td {
+  vertical-align: middle; /* Ensure all cells are vertically centered */
 }
 
 /* Remove hover background on rows */
 /* .outcome-row:hover { background-color: #f8f9fa; } */
 
 .outcome-name {
-  padding: 15px 8px;
+  padding: 8px;
   text-align: center;
   font-weight: 600;
   color: #e5e5e5; /* Light text for dark mode */
   width: 70px;
   min-width: 70px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   vertical-align: middle;
+  position: relative;
 }
 
 .outcome-emoji {
@@ -79,13 +86,14 @@
 }
 
 .odds-cell {
-  padding: 12px 8px;
+  padding: 8px;
   text-align: center;
   vertical-align: middle;
   width: 140px; /* Optimized width to match PlatformOdds */
   min-width: 140px;
   max-width: 180px;
   display: table-cell;
+  height: 80px; /* Match row height */
 }
 
 .odds-cell > * {
