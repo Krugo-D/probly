@@ -1,4 +1,4 @@
-# PredictionHub
+# Probly
 
 A prediction market odds comparison platform that aggregates data from multiple prediction market platforms (Kalshi, Polymarket) and displays them side-by-side for easy comparison.
 
@@ -56,7 +56,7 @@ yarn dev:frontend   # Frontend on port 3000
 ## Project Structure
 
 ```
-predictionhub/
+probly/
 ├── backend/                 # NestJS API server
 │   ├── src/
 │   │   ├── platforms/      # Platform-specific services

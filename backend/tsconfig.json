@@ -18,7 +18,7 @@
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@predictionhub/shared": ["../shared"]
+      "@probly/shared": ["../shared"]
     }
   }
 }

@@ -7,7 +7,7 @@ const Footer: React.FC = () => {
       <div className="footer-container">
         <div className="footer-content">
           <div className="footer-section">
-            <h3 className="footer-title">PredictionHub</h3>
+            <h3 className="footer-title">Probly</h3>
             <p className="footer-description">
               Compare prediction market odds across multiple platforms
             </p>
@@ -25,15 +25,15 @@ const Footer: React.FC = () => {
           <div className="footer-section">
             <h4 className="footer-subtitle">Resources</h4>
             <ul className="footer-links">
-              <li><span className="coming-soon-link">API Docs ™</span></li>
-              <li><span className="coming-soon-link">Help Center ™</span></li>
+              <li><span className="coming-soon-link">API Docs soon</span></li>
+              <li><span className="coming-soon-link">Help Center soon</span></li>
             </ul>
           </div>
         </div>
         
         <div className="footer-bottom">
           <p className="copyright">
-            © 2025 PredictionHub. All rights reserved.
+            © 2025 Probly. All rights reserved.
           </p>
         </div>
       </div>

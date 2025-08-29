@@ -10,6 +10,6 @@ async function bootstrap() {
   
   const port = process.env.PORT || 3001;
   await app.listen(port);
-  console.log(`PredictionHub Backend running on port ${port}`);
+  console.log(`Probly Backend running on port ${port}`);
 }
 bootstrap();

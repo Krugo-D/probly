@@ -4,7 +4,7 @@ import { Market } from '../App';
 // Use Railway backend in production, localhost in development
 const API_BASE_URL = process.env.REACT_APP_API_URL || 
   (process.env.NODE_ENV === 'production' 
-    ? 'https://predictionhub-production.up.railway.app' 
+    ? 'https://probly-production.up.railway.app' 
     : 'http://localhost:3001');
 
 const api = axios.create({

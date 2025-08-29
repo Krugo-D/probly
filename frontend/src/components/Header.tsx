@@ -7,9 +7,9 @@ const Header: React.FC = () => {
       <div className="header-container">
         <div className="logo-section">
           <div className="logo-placeholder">
-            <span className="logo-text">PH</span>
+            <span className="logo-text">PB</span>
           </div>
-          <h1 className="app-title">PredictionHub</h1>
+          <h1 className="app-title">Probly</h1>
         </div>
         
         <nav className="navigation">
@@ -22,7 +22,7 @@ const Header: React.FC = () => {
             <li className="nav-item">
               <span className="nav-link disabled">
                 Arbitrage
-                <span className="coming-soon">™</span>
+                <span className="coming-soon">soon</span>
               </span>
             </li>
           </ul>
