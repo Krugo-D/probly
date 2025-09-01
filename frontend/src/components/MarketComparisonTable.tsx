@@ -1,6 +1,5 @@
+import { Market } from '@/types';
 import React from 'react';
-import { Market } from '../App';
-import './MarketComparisonTable.css';
 import MarketRow from './MarketRow';
 
 interface MarketComparisonTableProps {

@@ -1,6 +1,5 @@
+import { Market, PlatformMarket } from '@/types';
 import React from 'react';
-import { Market, PlatformMarket } from '../App';
-import './MarketRow.css';
 import PlatformOdds from './PlatformOdds';
 
 interface MarketRowProps {

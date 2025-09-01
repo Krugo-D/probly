@@ -1,6 +1,5 @@
+import { PlatformMarket } from '@/types';
 import React from 'react';
-import { PlatformMarket } from '../App';
-import './PlatformOdds.css';
 
 interface PlatformOddsProps {
   platformMarket: PlatformMarket;

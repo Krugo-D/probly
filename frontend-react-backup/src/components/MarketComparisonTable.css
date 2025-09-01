@@ -1,0 +1,62 @@
+.market-table-container {
+  background: #1e1e1e;
+  border-radius: 12px;
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.4),
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-bottom: 30px;
+  border: 1px solid #333333;
+  transition: all 0.3s ease;
+}
+
+.market-table-container:hover {
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    0 16px 48px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(59, 130, 246, 0.3);
+  transform: translateY(-2px);
+}
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: linear-gradient(135deg, #1e1e1e 0%, #2a2a2a 100%);
+}
+
+.market-table th {
+  background: linear-gradient(135deg, #2a2a2a 0%, #333333 100%);
+  padding: 18px 12px;
+  text-align: center;
+  font-weight: 600;
+  color: #e5e5e5;
+  border-bottom: 2px solid #444444;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 13px;
+}
+
+.market-title-header {
+  text-align: left !important;
+  width: 25%;
+}
+
+.outcome-header {
+  width: 10%;
+  min-width: 80px;
+}
+
+.platform-header {
+  width: auto;
+  min-width: 140px;
+  max-width: 180px;
+}
+
+.no-markets {
+  text-align: center;
+  padding: 40px;
+  color: #6c757d;
+  font-size: 18px;
+}

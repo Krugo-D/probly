@@ -1,8 +1,9 @@
+import { Market } from '@/types';
 import axios from 'axios';
-import { Market } from '../App';
 
 // Use Railway backend in production, localhost in development
-const API_BASE_URL = process.env.REACT_APP_API_URL || 
+// Next.js uses NEXT_PUBLIC_ prefix for client-side env vars
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 
   (process.env.NODE_ENV === 'production' 
     ? 'https://probly-production.up.railway.app' 
     : 'http://localhost:3001');
