@@ -9,6 +9,9 @@ import { KalshiService } from './platforms/kalshi.service';
 import { ManifoldService } from './platforms/manifold.service';
 import { ZephyrService } from './platforms/zephyr.service';
 import { PolymarketService } from './platforms/polymarket.service';
+import { DatabaseModule } from './database/database.module';
+import { PolymarketCrawlerService } from './crawlers/polymarket-crawler.service';
+import { CrawlerOrchestratorService } from './crawlers/crawler-orchestrator.service';
 
 @Module({
   imports: [
@@ -17,6 +20,7 @@ import { PolymarketService } from './platforms/polymarket.service';
       isGlobal: true,
     }),
     HttpModule,
+    DatabaseModule,
   ],
   controllers: [MarketsController],
   providers: [
@@ -26,6 +30,8 @@ import { PolymarketService } from './platforms/polymarket.service';
     ManifoldService,
     ZephyrService,
     MarketAggregationService,
+    PolymarketCrawlerService,
+    CrawlerOrchestratorService,
   ],
 })
 export class AppModule {}

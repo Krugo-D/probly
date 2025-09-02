@@ -1,60 +1,111 @@
-import { Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
-import { Market } from './market-aggregation.service';
+import { Controller, Get, Post, Param, Logger } from '@nestjs/common';
 import { MarketsService } from './markets.service';
+import { CrawlerOrchestratorService } from '../crawlers/crawler-orchestrator.service';
 
 @Controller('markets')
 export class MarketsController {
-  constructor(private readonly marketsService: MarketsService) {}
+  private readonly logger = new Logger(MarketsController.name);
+
+  constructor(
+    private readonly marketsService: MarketsService,
+    private readonly crawlerOrchestrator: CrawlerOrchestratorService,
+  ) {}
 
   @Get()
-  async getMarkets(): Promise<{ markets: Market[]; lastUpdate: Date | null }> {
-    const markets = await this.marketsService.getMarkets();
-    const lastUpdate = this.marketsService.getLastUpdate();
-    
-    return {
-      markets,
-      lastUpdate,
-    };
+  async getMarkets() {
+    this.logger.log('📊 GET /markets - Fetching markets from legacy service');
+    return this.marketsService.getMarkets();
   }
 
   @Get('status')
-  async getStatus(): Promise<{ 
-    totalMarkets: number; 
-    lastUpdate: Date | null; 
-    hasData: boolean;
-    message: string;
-  }> {
-    const markets = await this.marketsService.getMarkets();
+  async getStatus() {
+    this.logger.log('📊 GET /markets/status - Fetching market status');
     const lastUpdate = this.marketsService.getLastUpdate();
-    
     return {
-      totalMarkets: markets.length,
-      lastUpdate,
-      hasData: markets.length > 0,
-      message: markets.length > 0 
-        ? `${markets.length} markets available` 
-        : 'No markets loaded yet. Use POST /markets/update to fetch data.',
+      lastUpdate: lastUpdate?.toISOString() || null,
+      marketsCount: (await this.marketsService.getMarkets()).length,
     };
   }
 
   @Get(':id')
-  async getMarket(@Param('id') id: string): Promise<Market> {
-    const market = await this.marketsService.getMarket(id);
-    
-    if (!market) {
-      throw new NotFoundException(`Market with ID ${id} not found`);
-    }
-    
-    return market;
+  async getMarket(@Param('id') id: string) {
+    this.logger.log(`📊 GET /markets/${id} - Fetching specific market`);
+    return this.marketsService.getMarket(id);
   }
 
   @Post('update')
-  async updateMarkets(): Promise<{ message: string; timestamp: Date }> {
+  async updateMarkets() {
+    this.logger.log('🔄 POST /markets/update - Manual market update triggered');
     await this.marketsService.updateMarkets();
+    return { message: 'Market update completed' };
+  }
+
+  // New universal index endpoints
+  @Get('universal/test')
+  async testUniversalIndex() {
+    this.logger.log('🧪 GET /markets/universal/test - Testing universal market index');
     
-    return {
-      message: 'Markets updated successfully',
-      timestamp: new Date(),
-    };
+    try {
+      this.logger.log('🔄 Testing crawler orchestrator...');
+      const markets = await this.crawlerOrchestrator.fetchAllMarketsFromAllPlatforms();
+      
+      this.logger.log(`✅ Universal index test successful: ${markets.length} markets fetched`);
+      
+      return {
+        success: true,
+        message: 'Universal market index test completed',
+        marketsCount: markets.length,
+        platforms: markets.reduce((acc, market) => {
+          acc[market.platform] = (acc[market.platform] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>),
+        sampleMarkets: markets.slice(0, 5).map(market => ({
+          id: market.externalId,
+          platform: market.platform,
+          title: market.title,
+          status: market.status,
+          category: market.category,
+        })),
+      };
+    } catch (error) {
+      this.logger.error('❌ Universal index test failed:', error.message);
+      return {
+        success: false,
+        message: 'Universal market index test failed',
+        error: error.message,
+      };
+    }
+  }
+
+  @Get('universal/search/:query')
+  async searchUniversalMarkets(@Param('query') query: string) {
+    this.logger.log(`🔍 GET /markets/universal/search/${query} - Searching universal markets`);
+    
+    try {
+      const results = await this.crawlerOrchestrator.searchMarketsAcrossAllPlatforms(query, 20);
+      
+      this.logger.log(`✅ Universal search completed: ${results.length} results for "${query}"`);
+      
+      return {
+        success: true,
+        query,
+        resultsCount: results.length,
+        results: results.map(market => ({
+          id: market.externalId,
+          platform: market.platform,
+          title: market.title,
+          status: market.status,
+          category: market.category,
+          url: market.url,
+        })),
+      };
+    } catch (error) {
+      this.logger.error(`❌ Universal search failed for "${query}":`, error.message);
+      return {
+        success: false,
+        query,
+        error: error.message,
+      };
+    }
   }
 }
