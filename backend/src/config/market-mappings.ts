@@ -54,21 +54,30 @@ export const marketMappings: ManualMarketMapping[] = [
     },
   },
   {
-    id: 'bitcoin-150k-2025',
-    title: 'Bitcoin >$150k in 2025',
-    description: 'Will Bitcoin reach above $150,000 in 2025?',
+    id: 'bitcoin-100k-2025',
+    title: 'Bitcoin >$100k in 2025',
+    description: 'Will Bitcoin reach above $100,000 in 2025?',
     platforms: {
-      polymarket: { marketId: 'will-bitcoin-reach-150000-by-december-31-2025' },
-      manifold: { marketId: 'bitcoin-150k-2025' },
+      polymarket: { marketId: 'will-bitcoin-reach-100000-by-december-31-2025' },
+      manifold: { marketId: 'bitcoin-100k-2025' },
     },
   },
   {
-    id: 'ethereum-5k-2025',
-    title: 'Ethereum >$5k in 2025',
-    description: 'Will Ethereum reach above $5,000 in 2025?',
+    id: 'ethereum-3k-2025',
+    title: 'Ethereum >$3k in 2025',
+    description: 'Will Ethereum reach above $3,000 in 2025?',
     platforms: {
-      polymarket: { marketId: 'will-ethereum-reach-5000-by-december-31-2025' },
-      manifold: { marketId: 'ethereum-5k-2025' },
+      polymarket: { marketId: 'will-ethereum-reach-3000-by-december-31-2025' },
+      manifold: { marketId: 'ethereum-3k-2025' },
+    },
+  },
+  {
+    id: 'super-bowl-2025',
+    title: 'Kansas City Chiefs Win Super Bowl 2025',
+    description: 'Will the Kansas City Chiefs win Super Bowl LIX in 2025?',
+    platforms: {
+      polymarket: { marketId: 'super-bowl-2025-winner' },
+      kalshi: { marketId: 'KXSUPERBOWL', type: 'series', playerName: 'Kansas City Chiefs' },
     },
   },
 
