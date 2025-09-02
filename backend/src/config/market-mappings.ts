@@ -54,31 +54,21 @@ export const marketMappings: ManualMarketMapping[] = [
     },
   },
   {
-    id: 'trump-2024-election',
-    title: 'Trump Wins 2024 US Presidential Election',
-    description: 'Will Donald Trump win the 2024 US Presidential Election?',
+    id: 'bitcoin-150k-2025',
+    title: 'Bitcoin >$150k in 2025',
+    description: 'Will Bitcoin reach above $150,000 in 2025?',
     platforms: {
-      polymarket: { marketId: 'trump-win-2024' },
-      kalshi: { marketId: 'KXPRESIDENT', type: 'series', playerName: 'Donald Trump' },
-      manifold: { marketId: 'trump-2024-election' },
+      polymarket: { marketId: 'will-bitcoin-reach-150000-by-december-31-2025' },
+      manifold: { marketId: 'bitcoin-150k-2025' },
     },
   },
   {
-    id: 'ethereum-10k-2025',
-    title: 'Ethereum >$10k in 2025',
-    description: 'Will Ethereum reach above $10,000 in 2025?',
+    id: 'ethereum-5k-2025',
+    title: 'Ethereum >$5k in 2025',
+    description: 'Will Ethereum reach above $5,000 in 2025?',
     platforms: {
-      polymarket: { marketId: 'will-ethereum-reach-10000-by-december-31-2025' },
-      manifold: { marketId: 'ethereum-10k-2025' },
-    },
-  },
-  {
-    id: 'lakers-nba-championship-2025',
-    title: 'Lakers Win 2025 NBA Championship',
-    description: 'Will the Los Angeles Lakers win the 2025 NBA Championship?',
-    platforms: {
-      polymarket: { marketId: 'lakers-nba-championship-2025' },
-      kalshi: { marketId: 'KXNBA', type: 'series', playerName: 'Los Angeles Lakers' },
+      polymarket: { marketId: 'will-ethereum-reach-5000-by-december-31-2025' },
+      manifold: { marketId: 'ethereum-5k-2025' },
     },
   },
 
