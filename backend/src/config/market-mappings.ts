@@ -53,6 +53,34 @@ export const marketMappings: ManualMarketMapping[] = [
       polymarket: { marketId: 'will-jannik-sinner-win-the-2025-us-open' }, // Jannik Sinner individual market: https://polymarket.com/event/2025-us-open-winner-m
     },
   },
+  {
+    id: 'trump-2024-election',
+    title: 'Trump Wins 2024 US Presidential Election',
+    description: 'Will Donald Trump win the 2024 US Presidential Election?',
+    platforms: {
+      polymarket: { marketId: 'trump-win-2024' },
+      kalshi: { marketId: 'KXPRESIDENT', type: 'series', playerName: 'Donald Trump' },
+      manifold: { marketId: 'trump-2024-election' },
+    },
+  },
+  {
+    id: 'ethereum-10k-2025',
+    title: 'Ethereum >$10k in 2025',
+    description: 'Will Ethereum reach above $10,000 in 2025?',
+    platforms: {
+      polymarket: { marketId: 'will-ethereum-reach-10000-by-december-31-2025' },
+      manifold: { marketId: 'ethereum-10k-2025' },
+    },
+  },
+  {
+    id: 'lakers-nba-championship-2025',
+    title: 'Lakers Win 2025 NBA Championship',
+    description: 'Will the Los Angeles Lakers win the 2025 NBA Championship?',
+    platforms: {
+      polymarket: { marketId: 'lakers-nba-championship-2025' },
+      kalshi: { marketId: 'KXNBA', type: 'series', playerName: 'Los Angeles Lakers' },
+    },
+  },
 
   // 🚀 ADD NEW MARKETS BELOW:
   // 
