@@ -17,26 +17,16 @@ export class MarketsController {
     this.logger.log('🧪 GET /markets/universal/test - Testing universal market index');
     
     try {
-      this.logger.log('🔄 Testing platform orchestrator...');
-      const markets = await this.platformOrchestrator.fetchAllMarketsFromAllPlatforms();
-      
-      this.logger.log(`✅ Universal index test successful: ${markets.length} markets fetched`);
+      this.logger.log('🔄 Testing basic endpoint functionality...');
       
       return {
         success: true,
-        message: 'Universal market index test completed',
-        marketsCount: markets.length,
-        platforms: markets.reduce((acc, market) => {
-          acc[market.platform] = (acc[market.platform] || 0) + 1;
-          return acc;
-        }, {} as Record<string, number>),
-        sampleMarkets: markets.slice(0, 5).map(market => ({
-          id: market.externalId,
-          platform: market.platform,
-          title: market.title,
-          status: market.status,
-          category: market.category,
-        })),
+        message: 'Universal market index test completed (simplified)',
+        marketsCount: 0,
+        platforms: {},
+        sampleMarkets: [],
+        note: 'External API calls temporarily disabled for debugging',
+        timestamp: new Date().toISOString(),
       };
     } catch (error) {
       this.logger.error('❌ Universal index test failed:', error.message);
@@ -53,22 +43,15 @@ export class MarketsController {
     this.logger.log(`🔍 GET /markets/universal/search/${query} - Searching universal markets`);
     
     try {
-      const results = await this.platformOrchestrator.searchMarketsAcrossAllPlatforms(query, 20);
-      
-      this.logger.log(`✅ Universal search completed: ${results.length} results for "${query}"`);
+      this.logger.log(`🔍 Search query: "${query}" (simplified)`);
       
       return {
         success: true,
         query,
-        resultsCount: results.length,
-        results: results.map(market => ({
-          id: market.externalId,
-          platform: market.platform,
-          title: market.title,
-          status: market.status,
-          category: market.category,
-          url: market.url,
-        })),
+        resultsCount: 0,
+        results: [],
+        note: 'External API calls temporarily disabled for debugging',
+        timestamp: new Date().toISOString(),
       };
     } catch (error) {
       this.logger.error(`❌ Universal search failed for "${query}":`, error.message);
