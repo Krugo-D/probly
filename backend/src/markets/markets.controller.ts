@@ -27,12 +27,6 @@ export class MarketsController {
     };
   }
 
-  @Get(':id')
-  async getMarket(@Param('id') id: string) {
-    this.logger.log(`📊 GET /markets/${id} - Fetching specific market`);
-    return this.marketsService.getMarket(id);
-  }
-
   @Post('update')
   async updateMarkets() {
     this.logger.log('🔄 POST /markets/update - Manual market update triggered');
@@ -40,7 +34,7 @@ export class MarketsController {
     return { message: 'Market update completed' };
   }
 
-  // New universal index endpoints
+  // New universal index endpoints - must come before :id route
   @Get('universal/test')
   async testUniversalIndex() {
     this.logger.log('🧪 GET /markets/universal/test - Testing universal market index');
@@ -107,5 +101,11 @@ export class MarketsController {
         error: error.message,
       };
     }
+  }
+
+  @Get(':id')
+  async getMarket(@Param('id') id: string) {
+    this.logger.log(`📊 GET /markets/${id} - Fetching specific market`);
+    return this.marketsService.getMarket(id);
   }
 }
