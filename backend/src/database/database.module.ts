@@ -12,30 +12,59 @@ import { MarketCategory } from './entities/market-category.entity';
   imports: [
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get('DB_HOST', 'localhost'),
-        port: configService.get('DB_PORT', 5432),
-        username: configService.get('DB_USERNAME', 'postgres'),
-        password: configService.get('DB_PASSWORD', 'postgres'),
-        database: configService.get('DB_NAME', 'probly'),
-        entities: [
-          Market,
-          MarketOutcome,
-          MarketPerformance,
-          PlatformPerformance,
-          MarketMatch,
-          MarketCategory,
-        ],
-        synchronize: configService.get('NODE_ENV') === 'development', // Auto-create tables in dev
-        logging: configService.get('NODE_ENV') === 'development', // Log SQL queries in dev
-        ssl: configService.get('NODE_ENV') === 'production' ? { rejectUnauthorized: false } : false,
-        extra: {
-          max: 20, // Maximum number of connections in pool
-          connectionTimeoutMillis: 30000,
-          idleTimeoutMillis: 30000,
-        },
-      }),
+      useFactory: (configService: ConfigService) => {
+        // Use DATABASE_URL from Railway in production, fallback to individual env vars
+        const databaseUrl = configService.get('DATABASE_URL');
+        
+        if (databaseUrl) {
+          // Production: Use Railway's DATABASE_URL
+          return {
+            type: 'postgres',
+            url: databaseUrl,
+            entities: [
+              Market,
+              MarketOutcome,
+              MarketPerformance,
+              PlatformPerformance,
+              MarketMatch,
+              MarketCategory,
+            ],
+            synchronize: configService.get('NODE_ENV') === 'development',
+            logging: configService.get('NODE_ENV') === 'development',
+            ssl: { rejectUnauthorized: false },
+            extra: {
+              max: 20,
+              connectionTimeoutMillis: 30000,
+              idleTimeoutMillis: 30000,
+            },
+          };
+        } else {
+          // Development: Use individual environment variables
+          return {
+            type: 'postgres',
+            host: configService.get('DB_HOST', 'localhost'),
+            port: configService.get('DB_PORT', 5432),
+            username: configService.get('DB_USERNAME', 'postgres'),
+            password: configService.get('DB_PASSWORD', 'postgres'),
+            database: configService.get('DB_NAME', 'probly'),
+            entities: [
+              Market,
+              MarketOutcome,
+              MarketPerformance,
+              PlatformPerformance,
+              MarketMatch,
+              MarketCategory,
+            ],
+            synchronize: configService.get('NODE_ENV') === 'development',
+            logging: configService.get('NODE_ENV') === 'development',
+            extra: {
+              max: 20,
+              connectionTimeoutMillis: 30000,
+              idleTimeoutMillis: 30000,
+            },
+          };
+        }
+      },
       inject: [ConfigService],
     }),
     TypeOrmModule.forFeature([
