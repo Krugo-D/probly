@@ -2,8 +2,8 @@ import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
-import { DatabaseModule } from './database/database.module';
-import { MarketSyncService } from './markets/market-sync.service';
+// import { DatabaseModule } from './database/database.module';
+// import { MarketSyncService } from './markets/market-sync.service';
 import { MarketsController } from './markets/markets.controller';
 import { KalshiPlatformService } from './platform-services/kalshi-platform.service';
 import { ManifoldPlatformService } from './platform-services/manifold-platform.service';
@@ -17,7 +17,7 @@ import { PolymarketPlatformService } from './platform-services/polymarket-platfo
       isGlobal: true,
     }),
     HttpModule,
-    DatabaseModule,
+    // DatabaseModule, // Temporarily disabled
   ],
   controllers: [MarketsController],
   providers: [
@@ -25,7 +25,7 @@ import { PolymarketPlatformService } from './platform-services/polymarket-platfo
     KalshiPlatformService,
     ManifoldPlatformService,
     PlatformOrchestratorService,
-    MarketSyncService,
+    // MarketSyncService, // Temporarily disabled
   ],
 })
 export class AppModule {}
