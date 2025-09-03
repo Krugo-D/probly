@@ -1,57 +1,6 @@
 # Probly
 
-A prediction market odds comparison platform that aggregates data from multiple prediction market platforms (Kalshi, Polymarket) and displays them side-by-side for easy comparison.
-
-## Features
-
-- **Real-time Market Data**: Fetches current odds and volume from Kalshi and Polymarket APIs
-- **Odds Comparison**: Side-by-side comparison of Yes/No outcomes across platforms
-- **Best Odds Highlighting**: Automatically highlights the best available odds
-- **Volume Display**: Shows trading volume for each platform with formatted display
-- **Direct Links**: Click through to place bets on your preferred platform
-- **Auto-refresh**: Updates every 5 minutes to keep data current
-
-## Architecture
-
-- **Monorepo Structure**: Single repository with frontend and backend
-- **Backend**: NestJS API with TypeScript
-- **Frontend**: React with TypeScript
-- **Data Sources**: Kalshi API and Polymarket Gamma API
-- **Manual Market Mapping**: Configure which markets to compare
-
-## Prerequisites
-
-- Node.js 18+ 
-- Yarn package manager
-- Docker (optional, for Redis)
-
-## Quick Start
-
-### 1. Install Dependencies
-
-```bash
-# Install root dependencies
-yarn install
-
-# Install all workspace dependencies
-yarn install:all
-```
-
-### 2. Start Development Servers
-
-```bash
-# Start both backend and frontend
-yarn dev
-
-# Or start individually:
-yarn dev:backend    # Backend on port 3001
-yarn dev:frontend   # Frontend on port 3000
-```
-
-### 3. Access the Application
-
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:3001
+A universal prediction market index that aggregates real-time data from multiple prediction market platforms (Kalshi, Polymarket, Manifold, Zephyr) and displays them in a standardized, searchable format.
 
 ## Project Structure
 
@@ -59,131 +8,91 @@ yarn dev:frontend   # Frontend on port 3000
 probly/
 ├── backend/                 # NestJS API server
 │   ├── src/
-│   │   ├── platforms/      # Platform-specific services
-│   │   ├── markets/        # Market aggregation logic
-│   │   └── main.ts         # Application entry point
+│   │   ├── platform-services/  # Universal platform API integration
+│   │   ├── markets/            # Market endpoints and controllers
+│   │   ├── database/           # PostgreSQL schema and entities
+│   │   └── main.ts             # Application entry point
 │   └── package.json
-├── frontend/                # React application
+├── frontend/                # Next.js frontend application
 │   ├── src/
-│   │   ├── components/     # React components
-│   │   ├── services/       # API services
-│   │   └── App.tsx         # Main app component
+│   │   ├── components/         # React components
+│   │   ├── pages/             # Next.js pages
+│   │   └── services/          # API service layer
 │   └── package.json
-├── shared/                  # Shared types and utilities
-│   └── types/
-└── package.json             # Root workspace config
+├── package.json             # Root package.json with workspaces
+└── README.md
 ```
 
-## Adding New Markets
+## Features
 
-To add new markets for comparison, edit the `marketMappings` array in `backend/src/markets/market-aggregation.service.ts`:
+- **Universal Market Index**: Fetch and standardize markets from multiple platforms
+- **Real-time API Integration**: Direct integration with platform APIs (no web scraping)
+- **Cross-platform Search**: Search markets across all platforms simultaneously
+- **Standardized Data Format**: All platforms return data in consistent format
+- **PostgreSQL Database**: Robust database for market storage and analysis
+- **Performance Tracking**: CAPS (Conviction-Adjusted Prediction Score) algorithm
 
-```typescript
-private readonly marketMappings: ManualMarketMapping[] = [
-  {
-    id: 'bitcoin-150k-2025',
-    title: 'Bitcoin >$150k in 2025',
-    description: 'Will Bitcoin reach above $150,000 in 2025?',
-    platforms: {
-      kalshi: { marketId: 'kxbtcmaxy' },
-      polymarket: { marketId: 'what-price-will-bitcoin-hit-in-2025' },
-    },
-  },
-  // Add your new market here
-  {
-    id: 'your-market-id',
-    title: 'Your Market Title',
-    description: 'Market description',
-    platforms: {
-      kalshi: { marketId: 'kalshi-market-id' },
-      polymarket: { marketId: 'polymarket-market-id' },
-    },
-  },
-];
-```
+## Tech Stack
 
-## API Endpoints
-
-### Backend API
-
-- `GET /markets` - Get all configured markets with current odds
-- `GET /markets/:id` - Get specific market details
-
-### Data Sources
-
-- **Kalshi**: https://api.elections.kalshi.com/trade-api/v2
-- **Polymarket**: https://gamma-api.polymarket.com
+- **Backend**: NestJS, TypeScript, PostgreSQL, TypeORM
+- **Frontend**: Next.js, React, TypeScript
+- **Deployment**: Railway (backend), Vercel (frontend)
+- **Package Manager**: Yarn workspaces
 
 ## Development
 
-### Backend Development
+### Prerequisites
 
-```bash
-cd backend
-yarn start:dev      # Start with hot reload
-yarn build          # Build for production
-yarn test           # Run tests
-```
+- Node.js >= 20.18.1
+- Yarn
+- PostgreSQL (for local development)
 
-### Frontend Development
+### Setup
 
-```bash
-cd frontend
-yarn start          # Start development server
-yarn build          # Build for production
-yarn test           # Run tests
-```
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd probly
+   ```
 
-### Adding New Platforms
+2. **Install dependencies**
+   ```bash
+   yarn install:all
+   ```
 
-To add support for new prediction market platforms:
+3. **Start development servers**
+   ```bash
+   yarn dev
+   ```
 
-1. Create a new service implementing the platform interface
-2. Add it to the platform registry
-3. Update the market aggregation logic
-4. Add platform-specific styling to the frontend
+   This will start:
+   - Backend on http://localhost:4001
+   - Frontend on http://localhost:4000
 
-## Configuration
+### API Endpoints
 
-The application uses environment variables for configuration. Create a `.env` file in the backend directory:
-
-```env
-NODE_ENV=development
-PORT=3001
-```
+- `GET /markets/universal/test` - Test universal market index
+- `GET /markets/universal/search/:query` - Search markets across platforms
+- `POST /markets/universal/sync` - Manual market sync
 
 ## Deployment
 
-### Production Build
+### Backend (Railway)
 
-```bash
-# Build both applications
-yarn build
+The backend is automatically deployed to Railway when pushing to the main branch.
 
-# The built applications will be in:
-# - backend/dist/
-# - frontend/build/
-```
+### Frontend (Vercel)
 
-### Docker Deployment
-
-```bash
-# Build and run with Docker Compose
-docker-compose up --build
-```
+The frontend is automatically deployed to Vercel when pushing to the main branch.
 
 ## Contributing
 
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
-4. Add tests if applicable
+4. Test thoroughly
 5. Submit a pull request
 
 ## License
 
-This project is proprietary software.
-
-## Support
-
-For questions or issues, please open an issue in the repository.
+This project is private and proprietary.
