@@ -1,5 +1,4 @@
 import { Controller, Get, Post, Param, Logger } from '@nestjs/common';
-import { MarketsService } from './markets.service';
 import { PlatformOrchestratorService } from '../platform-services/platform-orchestrator.service';
 
 @Controller('markets')
@@ -7,34 +6,10 @@ export class MarketsController {
   private readonly logger = new Logger(MarketsController.name);
 
   constructor(
-    private readonly marketsService: MarketsService,
     private readonly platformOrchestrator: PlatformOrchestratorService,
   ) {}
 
-  @Get()
-  async getMarkets() {
-    this.logger.log('📊 GET /markets - Fetching markets from legacy service');
-    return this.marketsService.getMarkets();
-  }
-
-  @Get('status')
-  async getStatus() {
-    this.logger.log('📊 GET /markets/status - Fetching market status');
-    const lastUpdate = this.marketsService.getLastUpdate();
-    return {
-      lastUpdate: lastUpdate?.toISOString() || null,
-      marketsCount: (await this.marketsService.getMarkets()).length,
-    };
-  }
-
-  @Post('update')
-  async updateMarkets() {
-    this.logger.log('🔄 POST /markets/update - Manual market update triggered');
-    await this.marketsService.updateMarkets();
-    return { message: 'Market update completed' };
-  }
-
-  // New universal index endpoints - must come before :id route
+  // Universal market index endpoints
   @Get('universal/test')
   async testUniversalIndex() {
     this.logger.log('🧪 GET /markets/universal/test - Testing universal market index');
@@ -103,9 +78,31 @@ export class MarketsController {
     }
   }
 
-  @Get(':id')
-  async getMarket(@Param('id') id: string) {
-    this.logger.log(`📊 GET /markets/${id} - Fetching specific market`);
-    return this.marketsService.getMarket(id);
+  @Get('universal/sync')
+  async syncUniversalMarkets() {
+    this.logger.log('🔄 POST /markets/universal/sync - Manual universal market sync');
+    
+    try {
+      const markets = await this.platformOrchestrator.fetchAllMarketsFromAllPlatforms();
+      
+      this.logger.log(`✅ Universal market sync completed: ${markets.length} markets fetched`);
+      
+      return {
+        success: true,
+        message: 'Universal market sync completed',
+        marketsCount: markets.length,
+        platforms: markets.reduce((acc, market) => {
+          acc[market.platform] = (acc[market.platform] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>),
+      };
+    } catch (error) {
+      this.logger.error('❌ Universal market sync failed:', error.message);
+      return {
+        success: false,
+        message: 'Universal market sync failed',
+        error: error.message,
+      };
+    }
   }
 }
