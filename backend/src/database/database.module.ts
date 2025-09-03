@@ -29,7 +29,7 @@ import { MarketCategory } from './entities/market-category.entity';
               MarketMatch,
               MarketCategory,
             ],
-            synchronize: false, // Temporarily disabled to prevent schema conflicts
+            synchronize: false, // Schema is manually managed
             logging: configService.get('NODE_ENV') === 'development',
             ssl: { rejectUnauthorized: false },
             extra: {
@@ -55,7 +55,7 @@ import { MarketCategory } from './entities/market-category.entity';
               MarketMatch,
               MarketCategory,
             ],
-            synchronize: false, // Temporarily disabled to prevent schema conflicts
+            synchronize: false, // Schema is manually managed
             logging: configService.get('NODE_ENV') === 'development',
             extra: {
               max: 20,
