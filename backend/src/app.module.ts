@@ -10,8 +10,10 @@ import { ManifoldService } from './platforms/manifold.service';
 import { ZephyrService } from './platforms/zephyr.service';
 import { PolymarketService } from './platforms/polymarket.service';
 import { DatabaseModule } from './database/database.module';
-import { PolymarketCrawlerService } from './crawlers/polymarket-crawler.service';
-import { CrawlerOrchestratorService } from './crawlers/crawler-orchestrator.service';
+import { PolymarketPlatformService } from './platform-services/polymarket-platform.service';
+import { KalshiPlatformService } from './platform-services/kalshi-platform.service';
+import { ManifoldPlatformService } from './platform-services/manifold-platform.service';
+import { PlatformOrchestratorService } from './platform-services/platform-orchestrator.service';
 
 @Module({
   imports: [
@@ -30,8 +32,10 @@ import { CrawlerOrchestratorService } from './crawlers/crawler-orchestrator.serv
     ManifoldService,
     ZephyrService,
     MarketAggregationService,
-    PolymarketCrawlerService,
-    CrawlerOrchestratorService,
+    PolymarketPlatformService,
+    KalshiPlatformService,
+    ManifoldPlatformService,
+    PlatformOrchestratorService,
   ],
 })
 export class AppModule {}

@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Param, Logger } from '@nestjs/common';
 import { MarketsService } from './markets.service';
-import { CrawlerOrchestratorService } from '../crawlers/crawler-orchestrator.service';
+import { PlatformOrchestratorService } from '../platform-services/platform-orchestrator.service';
 
 @Controller('markets')
 export class MarketsController {
@@ -8,7 +8,7 @@ export class MarketsController {
 
   constructor(
     private readonly marketsService: MarketsService,
-    private readonly crawlerOrchestrator: CrawlerOrchestratorService,
+    private readonly platformOrchestrator: PlatformOrchestratorService,
   ) {}
 
   @Get()
@@ -46,8 +46,8 @@ export class MarketsController {
     this.logger.log('🧪 GET /markets/universal/test - Testing universal market index');
     
     try {
-      this.logger.log('🔄 Testing crawler orchestrator...');
-      const markets = await this.crawlerOrchestrator.fetchAllMarketsFromAllPlatforms();
+      this.logger.log('🔄 Testing platform orchestrator...');
+      const markets = await this.platformOrchestrator.fetchAllMarketsFromAllPlatforms();
       
       this.logger.log(`✅ Universal index test successful: ${markets.length} markets fetched`);
       
@@ -82,7 +82,7 @@ export class MarketsController {
     this.logger.log(`🔍 GET /markets/universal/search/${query} - Searching universal markets`);
     
     try {
-      const results = await this.crawlerOrchestrator.searchMarketsAcrossAllPlatforms(query, 20);
+      const results = await this.platformOrchestrator.searchMarketsAcrossAllPlatforms(query, 20);
       
       this.logger.log(`✅ Universal search completed: ${results.length} results for "${query}"`);
       
