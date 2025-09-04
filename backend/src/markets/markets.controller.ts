@@ -20,6 +20,17 @@ export class MarketsController {
     };
   }
 
+  @Get('test')
+  async testEndpoint() {
+    this.logger.log('🧪 GET /test - Basic test endpoint');
+    
+    return {
+      success: true,
+      message: 'Basic test endpoint working',
+      timestamp: new Date().toISOString(),
+    };
+  }
+
   @Get('universal/test')
   async testUniversalIndex() {
     this.logger.log('🧪 GET /universal/test - Testing universal market index');
