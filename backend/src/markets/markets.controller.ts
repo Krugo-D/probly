@@ -6,6 +6,17 @@ export class MarketsController {
 
   constructor() {}
 
+  @Get()
+  async rootEndpoint() {
+    this.logger.log('🏠 GET / - Root endpoint');
+    
+    return {
+      success: true,
+      message: 'Probly Backend API is running',
+      timestamp: new Date().toISOString(),
+    };
+  }
+
   @Get('test')
   async testEndpoint() {
     this.logger.log('🧪 GET /markets/test - Basic test endpoint');
