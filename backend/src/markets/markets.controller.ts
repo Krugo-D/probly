@@ -1,10 +1,13 @@
 import { Controller, Get, Logger } from '@nestjs/common';
+import { PlatformOrchestratorService } from '../platform-services/platform-orchestrator.service';
 
 @Controller()
 export class MarketsController {
   private readonly logger = new Logger(MarketsController.name);
 
-  constructor() {}
+  constructor(
+    private readonly platformOrchestrator: PlatformOrchestratorService,
+  ) {}
 
   @Get()
   async rootEndpoint() {
@@ -17,14 +20,39 @@ export class MarketsController {
     };
   }
 
-  @Get('test')
-  async testEndpoint() {
-    this.logger.log('🧪 GET /test - Basic test endpoint');
+  @Get('universal/test')
+  async testUniversalIndex() {
+    this.logger.log('🧪 GET /universal/test - Testing universal market index');
     
-    return {
-      success: true,
-      message: 'Basic test endpoint working',
-      timestamp: new Date().toISOString(),
-    };
+    try {
+      this.logger.log('🔄 Testing platform orchestrator...');
+      const markets = await this.platformOrchestrator.fetchAllMarketsFromAllPlatforms();
+      
+      this.logger.log(`✅ Universal index test successful: ${markets.length} markets fetched`);
+      
+      return {
+        success: true,
+        message: 'Universal market index test completed',
+        marketsCount: markets.length,
+        platforms: markets.reduce((acc, market) => {
+          acc[market.platform] = (acc[market.platform] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>),
+        sampleMarkets: markets.slice(0, 5).map(market => ({
+          id: market.externalId,
+          platform: market.platform,
+          title: market.title,
+          status: market.status,
+          category: market.category,
+        })),
+      };
+    } catch (error) {
+      this.logger.error('❌ Universal index test failed:', error.message);
+      return {
+        success: false,
+        message: 'Universal index test failed',
+        error: error.message,
+      };
+    }
   }
 }
