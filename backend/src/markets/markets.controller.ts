@@ -1,6 +1,6 @@
 import { Controller, Get, Logger } from '@nestjs/common';
 
-@Controller('markets')
+@Controller()
 export class MarketsController {
   private readonly logger = new Logger(MarketsController.name);
 
@@ -19,7 +19,7 @@ export class MarketsController {
 
   @Get('test')
   async testEndpoint() {
-    this.logger.log('🧪 GET /markets/test - Basic test endpoint');
+    this.logger.log('🧪 GET /test - Basic test endpoint');
     
     return {
       success: true,

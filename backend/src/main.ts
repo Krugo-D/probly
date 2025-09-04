@@ -8,9 +8,6 @@ async function bootstrap() {
   app.enableCors();
   app.useGlobalPipes(new ValidationPipe());
   
-  // Set global prefix
-  app.setGlobalPrefix('api');
-  
   const port = process.env.PORT || 3001;
   await app.listen(port);
   console.log(`Probly Backend running on port ${port}`);
