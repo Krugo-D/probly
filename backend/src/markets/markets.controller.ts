@@ -1,4 +1,4 @@
-import { Controller, Get, Logger } from '@nestjs/common';
+import { Controller, Get, Logger, Param } from '@nestjs/common';
 import { PlatformOrchestratorService } from '../platform-services/platform-orchestrator.service';
 
 @Controller()
@@ -62,6 +62,38 @@ export class MarketsController {
       return {
         success: false,
         message: 'Universal index test failed',
+        error: error.message,
+      };
+    }
+  }
+
+  @Get('universal/search/:query')
+  async searchUniversalMarkets(@Param('query') query: string) {
+    this.logger.log(`🔍 GET /universal/search/${query} - Searching universal markets`);
+    
+    try {
+      const results = await this.platformOrchestrator.searchMarketsAcrossAllPlatforms(query, 20);
+      
+      this.logger.log(`✅ Universal search completed: ${results.length} results for "${query}"`);
+      
+      return {
+        success: true,
+        query,
+        resultsCount: results.length,
+        results: results.map(market => ({
+          id: market.externalId,
+          platform: market.platform,
+          title: market.title,
+          status: market.status,
+          category: market.category,
+          url: market.url,
+        })),
+      };
+    } catch (error) {
+      this.logger.error(`❌ Universal search failed for "${query}":`, error.message);
+      return {
+        success: false,
+        query,
         error: error.message,
       };
     }
