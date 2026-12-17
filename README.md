@@ -1,5 +1,7 @@
 # Probly
 
+> Side project from August 2025. A prototype, not maintained.
+
 A universal prediction market index that aggregates real-time data from multiple prediction market platforms (Kalshi, Polymarket, Manifold, Zephyr) and displays them in a standardized, searchable format.
 
 ## Project Structure
